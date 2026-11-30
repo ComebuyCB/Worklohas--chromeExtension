@@ -992,7 +992,7 @@
 			this.lastMiddleClick = now
 		}
 
-		// 整頁截圖（含捲動範圍）：逐段捲動網頁截圖再拼接，截圖期間舞台仍蓋在網頁上，滑鼠、滾輪、捲動按鍵都碰不到網頁
+		// 整頁截圖（含捲動範圍）：先用偵錯介面一次截完，失敗時逐段捲動網頁截圖再拼接，截圖期間舞台仍蓋在網頁上，滑鼠、滾輪、捲動按鍵都碰不到網頁
 		// 結果直接加入截圖清單，可以複製、下載；圖比畫面大很多，第一版不支援放大編輯和畫圖
 		async _captureFullPage() {
 			if (this.isBusy) return
@@ -1004,8 +1004,16 @@
 			const startedAt = Date.now()
 			try {
 				await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
-				result = await this._stitchFullPage()
-				log('整頁截圖拼接', { 段數: result.tiles, 耗時: `${Date.now() - startedAt}ms` })
+				// 先用偵錯介面一次截完（和 F12「Capture full size screenshot」相同），失敗時改為捲動拼接
+				const response = await chrome.runtime.sendMessage({ from: 'screenshot.js', to: 'background.js', type: 'captureFullPage', data: {} })
+				result = response?.data
+				if (result?.dataUrl) {
+					log('整頁截圖（偵錯介面）', { 耗時: `${Date.now() - startedAt}ms` })
+				} else {
+					log('偵錯介面整頁截圖失敗，改為捲動拼接', result?.error)
+					result = await this._stitchFullPage()
+					log('整頁截圖拼接', { 段數: result.tiles, 耗時: `${Date.now() - startedAt}ms` })
+				}
 			} catch (error) {
 				log('整頁截圖失敗', error)
 				this._setStatus('整頁截圖失敗')
@@ -1497,7 +1505,7 @@
 		}
 
 		async _requestCapture() {
-			const response = await chrome.runtime.sendMessage({ from: 'screenshot.js', to: 'background.js', type: 'captureVisibleTab', data: {} })
+			const response = await chrome.runtime.sendMessage({ from: 'screenshot.js', to: 'background.js', type: 'captureScreen', data: {} })
 			if (response?.data?.error) log('截圖請求失敗', response.data.error)
 			return response?.data?.dataUrl || null
 		}
