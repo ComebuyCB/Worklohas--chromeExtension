@@ -327,51 +327,6 @@ async function fetchFaviconAsDataUrl(url) {
   return blobToDataUrl(blob);
 }
 
-// ── 截圖標註 ──────────────────────────────────────────────
-const SCREENSHOT_COMMAND = 'open-screenshot-editor';
-const SCREENSHOT_CSS = 'src/inject/_screenshot/screenshot.css';
-const SCREENSHOT_TAB_KEY = 'wl_report_tab'; // 開著工具的分頁，換頁後要接回去；瀏覽器關閉就不需要了，存 session
-const SCREENSHOT_FILES = [
-  'static/plugins/jquery-3.6.4/jquery.min.js',
-  'src/inject/_screenshot/screenshot.js'
-];
-
-// method：open 是使用者開啟，resume 是換頁後接回；extra 是額外傳給工具的選項
-async function injectScreenshotEditor(tabId, method, extra = {}) {
-  const res = await fetch(chrome.runtime.getURL(SCREENSHOT_CSS));
-  const cssText = await res.text();
-  const commands = await chrome.commands.getAll();
-  const shortcut = commands.find(command => command.name === SCREENSHOT_COMMAND)?.shortcut || '';
-  const target = { tabId };
-
-  await chrome.scripting.executeScript({ target, files: SCREENSHOT_FILES });
-  await chrome.scripting.executeScript({
-    target,
-    func: (method, options) => window.wlScreenshot[method](options),
-    args: [method, { cssText, shortcut, ...extra }]
-  });
-}
-
-// isIdle：從 popup 開啟，不直接進入截圖模式，維持一般模式
-async function openScreenshotEditor(tabId, { isIdle = false } = {}) {
-  await injectScreenshotEditor(tabId, 'open', { isIdle });
-  await chrome.storage.session.set({ [SCREENSHOT_TAB_KEY]: tabId });
-}
-
-// 同一分頁換頁後，網頁內的工具會跟著消失，載入完成時接回去
-chrome.tabs.onUpdated.addListener(async (tabId, changeInfo) => {
-  if (changeInfo.status !== 'complete') return;
-  const stored = await chrome.storage.session.get(SCREENSHOT_TAB_KEY);
-  if (stored[SCREENSHOT_TAB_KEY] !== tabId) return;
-  // 瀏覽器內建頁、商店頁無法注入，回到一般網頁時會再接回
-  injectScreenshotEditor(tabId, 'resume').catch(error => console.log('[截圖標註] 此頁無法接回工具', error.message));
-});
-
-chrome.commands.onCommand.addListener((command, tab) => {
-  if (command !== SCREENSHOT_COMMAND || !tab?.id) return;
-  openScreenshotEditor(tab.id).catch(error => console.error('[截圖標註] 無法開啟', error));
-});
-
 // ── 訊息監聽 ──────────────────────────────────────────────
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (!message.from || message.to !== 'background.js' || !message.type) { return true; }
@@ -405,39 +360,6 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           sendResponse({ from: 'background.js', to: message.from, type: 'RESPONSE', data: { dataUrl } });
         } catch (_) {
           sendResponse({ from: 'background.js', to: message.from, type: 'RESPONSE', data: { dataUrl: null } });
-        }
-        return;
-      }
-
-      // 截圖標註：不需要 Google 登入，必須放在下方取得 token 之前
-      if (message.type === 'openScreenshotEditor') {
-        try {
-          // 只接受擴充功能自己的頁面（popup），網頁內的腳本不能指定要注入的分頁
-          if (sender.tab) throw new Error('不允許的來源');
-          await openScreenshotEditor(message.data.tabId, { isIdle: true });
-          sendResponse({ from: 'background.js', to: message.from, type: 'RESPONSE', data: { status: 'success' } });
-        } catch (e) {
-          sendResponse({ from: 'background.js', to: message.from, type: 'RESPONSE', data: { status: 'error', error: e.message } });
-        }
-        return;
-      }
-
-      if (message.type === 'screenshotClosed') {
-        // 被其他分頁接手時不會送這個訊息，這裡只處理使用者在目前記錄的分頁按結束
-        const stored = await chrome.storage.session.get(SCREENSHOT_TAB_KEY);
-        if (stored[SCREENSHOT_TAB_KEY] === sender.tab?.id) await chrome.storage.session.remove(SCREENSHOT_TAB_KEY);
-        sendResponse({ from: 'background.js', to: message.from, type: 'RESPONSE', data: { status: 'success' } });
-        return;
-      }
-
-      if (message.type === 'captureVisibleTab') {
-        try {
-          // 只允許目前顯示中的分頁截自己的畫面，避免截到使用者已切換過去的其他分頁
-          if (!sender.tab?.active) throw new Error('分頁未顯示');
-          const dataUrl = await chrome.tabs.captureVisibleTab(sender.tab.windowId, { format: 'png' });
-          sendResponse({ from: 'background.js', to: message.from, type: 'RESPONSE', data: { dataUrl } });
-        } catch (e) {
-          sendResponse({ from: 'background.js', to: message.from, type: 'RESPONSE', data: { dataUrl: null, error: e.message } });
         }
         return;
       }
