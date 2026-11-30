@@ -69,7 +69,8 @@
     "identity",
     "activeTab",
     "scripting",
-    "unlimitedStorage"
+    "unlimitedStorage",
+    "debugger"
   ],
   "name": "Worklohas 擴充功能 (dev)",
   "oauth2": {

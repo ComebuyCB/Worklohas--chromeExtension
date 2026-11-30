@@ -1004,8 +1004,16 @@
 			const startedAt = Date.now()
 			try {
 				await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
-				result = await this._stitchFullPage()
-				log('整頁截圖拼接', { 段數: result.tiles, 耗時: `${Date.now() - startedAt}ms` })
+				// 先用偵錯介面一次截完（和 F12「Capture full size screenshot」相同），失敗時改為捲動拼接
+				const response = await chrome.runtime.sendMessage({ from: 'screenshot.js', to: 'background.js', type: 'captureFullPage', data: {} })
+				result = response?.data
+				if (result?.dataUrl) {
+					log('整頁截圖（偵錯介面）', { 耗時: `${Date.now() - startedAt}ms` })
+				} else {
+					log('偵錯介面整頁截圖失敗，改為捲動拼接', result?.error)
+					result = await this._stitchFullPage()
+					log('整頁截圖拼接', { 段數: result.tiles, 耗時: `${Date.now() - startedAt}ms` })
+				}
 			} catch (error) {
 				log('整頁截圖失敗', error)
 				this._setStatus('整頁截圖失敗')
@@ -1497,7 +1505,7 @@
 		}
 
 		async _requestCapture() {
-			const response = await chrome.runtime.sendMessage({ from: 'screenshot.js', to: 'background.js', type: 'captureVisibleTab', data: {} })
+			const response = await chrome.runtime.sendMessage({ from: 'screenshot.js', to: 'background.js', type: 'captureScreen', data: {} })
 			if (response?.data?.error) log('截圖請求失敗', response.data.error)
 			return response?.data?.dataUrl || null
 		}
