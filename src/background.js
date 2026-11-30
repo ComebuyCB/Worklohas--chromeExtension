@@ -1,3 +1,6 @@
+// 擷取畫面放在獨立檔案（截圖標註用）
+importScripts('background-capture.js');
+
 const SHEET_KEY = 'sheetId';
 const SHEET_NAME = 'ClipBoard';
 
@@ -375,6 +378,8 @@ chrome.commands.onCommand.addListener((command, tab) => {
 // ── 訊息監聽 ──────────────────────────────────────────────
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (!message.from || message.to !== 'background.js' || !message.type) { return true; }
+  // 擷取畫面由 background-capture.js 回應，這裡不處理，否則會往下走到取得 token
+  if (message.type === 'captureScreen') { return false; }
 
   (async () => {
     try {
@@ -427,18 +432,6 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         const stored = await chrome.storage.session.get(SCREENSHOT_TAB_KEY);
         if (stored[SCREENSHOT_TAB_KEY] === sender.tab?.id) await chrome.storage.session.remove(SCREENSHOT_TAB_KEY);
         sendResponse({ from: 'background.js', to: message.from, type: 'RESPONSE', data: { status: 'success' } });
-        return;
-      }
-
-      if (message.type === 'captureVisibleTab') {
-        try {
-          // 只允許目前顯示中的分頁截自己的畫面，避免截到使用者已切換過去的其他分頁
-          if (!sender.tab?.active) throw new Error('分頁未顯示');
-          const dataUrl = await chrome.tabs.captureVisibleTab(sender.tab.windowId, { format: 'png' });
-          sendResponse({ from: 'background.js', to: message.from, type: 'RESPONSE', data: { dataUrl } });
-        } catch (e) {
-          sendResponse({ from: 'background.js', to: message.from, type: 'RESPONSE', data: { dataUrl: null, error: e.message } });
-        }
         return;
       }
 

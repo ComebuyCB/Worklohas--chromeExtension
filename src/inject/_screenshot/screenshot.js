@@ -1497,7 +1497,7 @@
 		}
 
 		async _requestCapture() {
-			const response = await chrome.runtime.sendMessage({ from: 'screenshot.js', to: 'background.js', type: 'captureVisibleTab', data: {} })
+			const response = await chrome.runtime.sendMessage({ from: 'screenshot.js', to: 'background.js', type: 'captureScreen', data: {} })
 			if (response?.data?.error) log('截圖請求失敗', response.data.error)
 			return response?.data?.dataUrl || null
 		}
