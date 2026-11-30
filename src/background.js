@@ -344,12 +344,6 @@ async function injectScreenshotEditor(tabId, method, extra = {}) {
   const shortcut = commands.find(command => command.name === SCREENSHOT_COMMAND)?.shortcut || '';
   const target = { tabId };
 
-  await chrome.scripting.executeScript({ target, files: SCREENSHOT_FILES });
-  await chrome.scripting.executeScript({
-    target,
-    func: (method, options) => window.wlScreenshot[method](options),
-    args: [method, { cssText, shortcut, ...extra }]
-  });
 }
 
 // isIdle：從 popup 開啟，不直接進入截圖模式，維持一般模式
