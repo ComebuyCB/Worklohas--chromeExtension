@@ -430,18 +430,6 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         return;
       }
 
-      if (message.type === 'captureVisibleTab') {
-        try {
-          // 只允許目前顯示中的分頁截自己的畫面，避免截到使用者已切換過去的其他分頁
-          if (!sender.tab?.active) throw new Error('分頁未顯示');
-          const dataUrl = await chrome.tabs.captureVisibleTab(sender.tab.windowId, { format: 'png' });
-          sendResponse({ from: 'background.js', to: message.from, type: 'RESPONSE', data: { dataUrl } });
-        } catch (e) {
-          sendResponse({ from: 'background.js', to: message.from, type: 'RESPONSE', data: { dataUrl: null, error: e.message } });
-        }
-        return;
-      }
-
       // 帳密管理：先確認來源網站，不符合就不取 token、不碰試算表
       const pmSite = message.type.startsWith('pm_') ? getPMSite(sender) : null;
       if (message.type.startsWith('pm_') && !pmSite) throw new Error('不允許的來源');
