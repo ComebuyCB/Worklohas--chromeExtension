@@ -358,15 +358,6 @@ async function openScreenshotEditor(tabId, { isIdle = false } = {}) {
   await chrome.storage.session.set({ [SCREENSHOT_TAB_KEY]: tabId });
 }
 
-// 同一分頁換頁後，網頁內的工具會跟著消失，載入完成時接回去
-chrome.tabs.onUpdated.addListener(async (tabId, changeInfo) => {
-  if (changeInfo.status !== 'complete') return;
-  const stored = await chrome.storage.session.get(SCREENSHOT_TAB_KEY);
-  if (stored[SCREENSHOT_TAB_KEY] !== tabId) return;
-  // 瀏覽器內建頁、商店頁無法注入，回到一般網頁時會再接回
-  injectScreenshotEditor(tabId, 'resume').catch(error => console.log('[截圖標註] 此頁無法接回工具', error.message));
-});
-
 chrome.commands.onCommand.addListener((command, tab) => {
   if (command !== SCREENSHOT_COMMAND || !tab?.id) return;
   openScreenshotEditor(tab.id).catch(error => console.error('[截圖標註] 無法開啟', error));
