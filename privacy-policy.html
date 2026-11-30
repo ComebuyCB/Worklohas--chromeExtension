@@ -81,8 +81,7 @@
     <li><strong>unlimitedStorage</strong>：截圖圖片（尤其整頁截圖）容量較大，避免超出預設的本機儲存上限；資料仍只存在使用者瀏覽器</li>
     <li><strong>identity</strong>：處理 Google OAuth 登入與權杖管理</li>
     <li><strong>clipboardWrite</strong>：將剪貼簿項目內容、截圖圖片與網址複製到使用者剪貼簿</li>
-    <li><strong>activeTab</strong>、<strong>scripting</strong>：使用者主動開啟截圖工具時，將工具介面注入目前分頁並擷取可見畫面</li>
-    <li><strong>debugger</strong>：僅用於「整頁截圖」，使用與 Chrome 開發者工具「Capture full size screenshot」相同的方式截取整個網頁；截圖完成後立即中斷連線，不讀取、不修改網頁內容或網路請求</li>
+    <li><strong>activeTab</strong>、<strong>scripting</strong>：使用者主動開啟截圖工具時，將工具介面注入目前分頁並擷取可見畫面；整頁截圖時會自動逐段捲動網頁、分段擷取可見畫面再拼接，截完捲回原位</li>
     <li><strong>host permissions</strong>
       <ul>
         <li>nueip.com、worklohas.com、worklohas.dev：在對應網站注入打卡、帳密管理、介面樣式功能</li>

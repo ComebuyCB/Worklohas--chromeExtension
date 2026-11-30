@@ -14,6 +14,12 @@
 	const SCROLL_KEYS = [' ', 'PageUp', 'PageDown', 'Home', 'End', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'] // 截圖模式不讓這些按鍵捲動網頁
 	const HELP_GAP = 8 // 操作說明和工具列的距離，要等於 CSS
 	const SNAPSHOT_DELAY = 2500 // 複製或下載圖片後，快照提示顯示的毫秒數
+	// 整頁截圖：在網頁上逐段捲動、各截一張可見畫面再拼接（_stitchFullPage）
+	const STITCH_INTERVAL = 550 // 拼接時兩次截圖的最短間隔：Chrome 限制 captureVisibleTab 每秒最多 2 次
+	const STITCH_SETTLE_DELAY = 150 // 捲動後等網頁重畫（延遲載入的圖片、捲動觸發的動畫）的毫秒數
+	const STITCH_MAX_TILES = 60 // 最多截幾段（約 30 秒），超過的部分不截，避免無限捲動的網頁截不完
+	const STITCH_MAX_SIDE = 32767 // 拼接畫布單邊的像素上限，超過時整張等比縮小
+	const STITCH_MAX_AREA = 16384 * 16384 // 拼接畫布的面積上限（約 2.68 億像素）
 	const PANEL_WIDTH = 400 // 右側欄預設寬度
 	const TOOLBAR_MARGIN = 4 // 工具列預設離視窗右上角的距離，要等於 CSS .screenshot_toolbar 的 top、right
 	const PANEL_MIN_WIDTH = 280 // 拖曳左邊界調整寬度的下限
@@ -183,6 +189,7 @@
 			this.inks = new Map() // 每張圖在畫面上的畫布
 			this.lastMiddleClick = 0 // 上次在空白處中鍵單擊的時間，雙擊框起整個畫面
 			this.middlePress = null // 空白處按住中鍵的計時器，時間到就截整頁；放開時還在表示是短按
+			this.lastCaptureAt = 0 // 整頁拼接上一次截圖的時間，控制截圖頻率
 			this.scrollLock = null // 截圖模式鎖住的捲動位置：{ x, y }
 			this.toolbarDrag = null // 拖曳工具列時，游標與工具列左上角的距離
 			this.toolbarPos = null // 展開右側欄前拖曳到的位置 { left, top }，收合時沿用高度；沒拖曳過是 null
@@ -985,7 +992,7 @@
 			this.lastMiddleClick = now
 		}
 
-		// 整頁截圖（含捲動範圍），和 F12 的「Capture full size screenshot」相同，由 background.js 透過偵錯介面截取
+		// 整頁截圖（含捲動範圍）：逐段捲動網頁截圖再拼接，截圖期間舞台仍蓋在網頁上，滑鼠、滾輪、捲動按鍵都碰不到網頁
 		// 結果直接加入截圖清單，可以複製、下載；圖比畫面大很多，第一版不支援放大編輯和畫圖
 		async _captureFullPage() {
 			if (this.isBusy) return
@@ -994,11 +1001,11 @@
 			this.isBusy = true
 			this.$editor[0].style.opacity = '0'
 			let result
+			const startedAt = Date.now()
 			try {
 				await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
-				const response = await chrome.runtime.sendMessage({ from: 'screenshot.js', to: 'background.js', type: 'captureFullPage', data: {} })
-				result = response?.data
-				if (!result?.dataUrl) throw new Error(result?.error || '沒有回傳圖片')
+				result = await this._stitchFullPage()
+				log('整頁截圖拼接', { 段數: result.tiles, 耗時: `${Date.now() - startedAt}ms` })
 			} catch (error) {
 				log('整頁截圖失敗', error)
 				this._setStatus('整頁截圖失敗')
@@ -1381,6 +1388,91 @@
 			canvas.height = bitmap.height
 			canvas.getContext('2d').drawImage(bitmap, 0, 0)
 			return canvas.toDataURL('image/png')
+		}
+
+		// 整頁截圖（拼接）：逐段捲動網頁、各截一張可見畫面，畫到同一張畫布上；結束後捲回原位
+		// 呼叫前工具已設為透明；截圖模式鎖住捲動，捲動前先把鎖定位置改成目標位置，結束後還原
+		// 固定在畫面上的頁首、浮動按鈕（fixed、sticky）每段都會出現，截完第一列後暫時隱藏，只留在最上方
+		// 網頁高度以開始時為準，捲動中才載入的內容（無限捲動）不會加長
+		async _stitchFullPage() {
+			const root = document.documentElement
+			const viewWidth = root.clientWidth // 不含捲軸
+			const viewHeight = root.clientHeight
+			const width = Math.max(root.scrollWidth, document.body?.scrollWidth || 0)
+			const xs = this._stitchSteps(width, viewWidth)
+			const maxRows = Math.max(1, Math.floor(STITCH_MAX_TILES / xs.length))
+			const fullHeight = Math.max(root.scrollHeight, document.body?.scrollHeight || 0)
+			const height = Math.min(fullHeight, viewHeight * maxRows)
+			if (height < fullHeight) log('網頁太長，整頁截圖只截前段', { 截取高度: height, 網頁高度: fullHeight })
+			const ys = this._stitchSteps(height, viewHeight)
+
+			const origin = { x: window.scrollX, y: window.scrollY }
+			const lock = this.scrollLock
+			const hidden = []
+			let canvas = null
+			let ctx = null
+			let dpr = 1
+			let scale = 1
+			try {
+				for (const [row, y] of ys.entries()) {
+					for (const x of xs) {
+						this.scrollLock = lock && { x, y }
+						window.scrollTo({ left: x, top: y, behavior: 'instant' })
+						await new Promise(resolve => setTimeout(resolve, STITCH_SETTLE_DELAY))
+						await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+						const bitmap = await createImageBitmap(this._dataUrlToBlob(await this._requestStitchCapture()))
+						if (!canvas) {
+							// 圖片像素和 CSS 像素的比例（螢幕縮放、網頁縮放）；畫布太大時整張等比縮小
+							dpr = bitmap.width / window.innerWidth
+							scale = Math.min(dpr, STITCH_MAX_SIDE / width, STITCH_MAX_SIDE / height, Math.sqrt(STITCH_MAX_AREA / (width * height)))
+							canvas = document.createElement('canvas')
+							canvas.width = Math.round(width * scale)
+							canvas.height = Math.round(height * scale)
+							ctx = canvas.getContext('2d')
+						}
+						// 最後一段捲不到目標位置（貼齊底部或右緣），用實際捲到的位置畫，和前一段重疊的部分直接蓋過
+						ctx.drawImage(bitmap, 0, 0, viewWidth * dpr, viewHeight * dpr, window.scrollX * scale, window.scrollY * scale, viewWidth * scale, viewHeight * scale)
+						bitmap.close()
+					}
+					if (row === 0) this._hideFloating(hidden)
+				}
+				return { dataUrl: canvas.toDataURL('image/png'), width, height, tiles: xs.length * ys.length }
+			} finally {
+				hidden.forEach(({ el, value, priority }) => el.style.setProperty('visibility', value, priority))
+				this.scrollLock = lock
+				window.scrollTo({ left: origin.x, top: origin.y, behavior: 'instant' })
+			}
+		}
+
+		// 每段的捲動位置：一個畫面一段，最後一段貼齊尾端
+		_stitchSteps(total, view) {
+			const steps = []
+			for (let position = 0; position < total - view; position += view) steps.push(position)
+			steps.push(Math.max(0, total - view))
+			return steps
+		}
+
+		// 暫時隱藏 fixed、sticky 的元素（工具本身除外），記下原本的 inline 值，截完還原
+		_hideFloating(hidden) {
+			document.body?.querySelectorAll('*').forEach(el => {
+				if (el === this.host) return
+				const { position } = getComputedStyle(el)
+				if (position !== 'fixed' && position !== 'sticky') return
+				hidden.push({ el, value: el.style.getPropertyValue('visibility'), priority: el.style.getPropertyPriority('visibility') })
+				el.style.setProperty('visibility', 'hidden', 'important')
+			})
+		}
+
+		// 拼接用的截圖：和上一次至少隔 STITCH_INTERVAL，Chrome 才不會因為太頻繁而拒絕；仍失敗時等一下重試一次
+		async _requestStitchCapture() {
+			for (let attempt = 0; attempt < 2; attempt++) {
+				const wait = (this.lastCaptureAt || 0) + STITCH_INTERVAL - Date.now()
+				if (wait > 0) await new Promise(resolve => setTimeout(resolve, wait))
+				const dataUrl = await this._requestCapture()
+				this.lastCaptureAt = Date.now()
+				if (dataUrl) return dataUrl
+			}
+			throw new Error('截圖失敗')
 		}
 
 		// 截圖前先把介面設為透明，圖上才不會有擴充功能的畫面；用透明而非隱藏，網頁才不會誤觸 hover
