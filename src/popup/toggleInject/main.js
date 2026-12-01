@@ -161,7 +161,7 @@ class SiteToggleManager {
   // 打對方網域，是因為有些網站（例如 nueip）的 favicon.ico 帶了
   // Cross-Origin-Resource-Policy: same-site，直接跨網域載入會被瀏覽器擋掉
   async loadFavicon($img, faviconUrl) {
-    const res = await send('getFavicon', { url: faviconUrl });
+    const res = await send('favicon_get', { url: faviconUrl });
     if (res?.data?.dataUrl) {
       $img.attr('src', res.data.dataUrl);
     } else {
