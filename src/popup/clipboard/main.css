@@ -53,12 +53,6 @@ body { background: #f8f9fa; font-family: 'Segoe UI', Arial, sans-serif; font-siz
 #modal-edit-item .form-control:focus { border-color: #0d6efd; box-shadow: 0 0 0 3px rgba(13,110,253,.1); }
 #modal-edit-item .form-control::placeholder { color: #ccc; }
 
-/* ── Loading ──────────────────────────────────────────── */
-#loading-area { padding: 24px 0; }
-
-/* ── Login ────────────────────────────────────────────── */
-#login-area { padding: 24px 0; text-align: center; }
-
 /* ── Toast ────────────────────────────────────────────── */
 .toast-container-fixed { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 1055; }
 

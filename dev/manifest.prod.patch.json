@@ -1,11 +1,4 @@
 {
   "name": "Worklohas 擴充功能",
-  "key": null,
-  "oauth2": {
-    "client_id": "804323187732-ij3lo56bdlhjepngkdqg8h9qi42enbt0.apps.googleusercontent.com",
-    "scopes": [
-      "https://www.googleapis.com/auth/spreadsheets",
-      "https://www.googleapis.com/auth/drive.file"
-    ]
-  }
+  "key": null
 }

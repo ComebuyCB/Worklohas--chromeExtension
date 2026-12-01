@@ -15,6 +15,10 @@
     "48": "static/img/icons/icon-b48.png",
     "128": "static/img/icons/icon-b128.png"
   },
+  "options_ui": {
+    "page": "src/options/index.html",
+    "open_in_tab": true
+  },
   "background": {
     "service_worker": "src/background.js"
   },
@@ -30,6 +34,7 @@
       ],
       "js": [
         "static/plugins/jquery-3.6.4/jquery.min.js",
+        "src/_shared/store.js",
         "src/inject-config.js",
         "src/content.js"
       ]
@@ -49,9 +54,7 @@
     "https://*.worklohas.com/*",
     "https://*.worklohas.dev/*",
     "https://*.591.com.tw/*",
-    "https://today.line.me/*",
-    "https://sheets.googleapis.com/*",
-    "https://www.googleapis.com/*"
+    "https://today.line.me/*"
   ],
   "web_accessible_resources": [
     {
@@ -72,19 +75,11 @@
   "permissions": [
     "storage",
     "clipboardWrite",
-    "identity",
     "activeTab",
     "scripting",
     "unlimitedStorage",
     "debugger"
   ],
   "name": "Worklohas 擴充功能 (dev)",
-  "oauth2": {
-    "client_id": "804323187732-i12d3em757ot67fj9muc26micfi6e8ig.apps.googleusercontent.com",
-    "scopes": [
-      "https://www.googleapis.com/auth/spreadsheets",
-      "https://www.googleapis.com/auth/drive.file"
-    ]
-  },
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAnbkZnITAjBl37q7HTvbGDh59ReUC8xkL8jpeTmFw8pvxxZsKVEv36nFBoN6YJKckSukskSJAV7QO0Q0K32m/l9EQh3cCjSdzy3vXEgm/CX205DYfLiOCmz9abzcvy16FiFHl2bdzuOBLNZGSXJ9Mo23CRzMX/WAK/mHBuVE/8K/4kUSvYoDb2L5CuFEYpEi2mLewTFDgbWdgfsrfqvfpBea1v7b8nPGQxYCvOL1XahzqdkKvQ/B1fY4SZ/tOXnjQe0BIh1Dp2lAcMXZr3SqgtBX+K4CuWnaTuDn4YeePSd4j1i/16GrPWjt9hiXOaUYOknIwqglfkOrdvUQoeN5izwIDAQAB"
 }

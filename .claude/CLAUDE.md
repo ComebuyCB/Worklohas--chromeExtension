@@ -5,7 +5,8 @@
 `chrome.tabs.captureVisibleTab` 和 `chrome.identity.getAuthToken` 不可出現在同一個 `.js` 檔案。
 放在一起時，Emsisoft 會把該檔判定為 `Generic.JS.SpyVPN.A`（截畫面再上傳的間諜程式特徵），攔截商店自動更新、擴充功能損壞。
 
-- 目前位置：擷取畫面在 `src/background/screenshot.js`，Google 登入在 `src/background/_shared/google-auth.js`；`src/background.js` 只用 `importScripts` 載入各檔。
+- 目前位置：擷取畫面在 `src/background/screenshot.js`；`src/background.js` 只用 `importScripts` 載入各檔。
+- 2026-12-01 起剪貼簿、測試帳密改存 `chrome.storage.sync`（`src/_shared/store.js`），已移除 Google 登入與試算表；之後若要再加回 Google 登入，務必放在擷取畫面以外的檔案。
 - 防毒是逐檔比對，用 `importScripts` 分檔就不會觸發。
 - 新增或搬移程式時，不要把截圖 API 放進取得 Google token 的檔案，反之亦然。
 - 不確定時：推測試分支到 GitHub（命名 `test/<月日>/<序號>`），請同事下載 zip 看會不會被防毒擋。

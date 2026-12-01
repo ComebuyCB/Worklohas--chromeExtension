@@ -353,7 +353,7 @@
 .screenshot_image.is_selected { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(13, 110, 253, .35); }
 
 /* 標題列：浮在圖片上方，沒有底色；平常不攔截滑鼠（點得到底下的圖），滑過時才能按裡面的按鈕 */
-.screenshot_image--head { z-index: 2; position: absolute; top: 0; right: 0; left: 0; display: flex; align-items: center; gap: 6px; padding: 6px; pointer-events: none; }
+.screenshot_image--head { z-index: 2; position: absolute; top: 0; right: 0; left: 0; display: flex; align-items: center; gap: 2px; padding: 4px; pointer-events: none; }
 .screenshot_image:hover > .screenshot_image--head,
 .screenshot_image--head:focus-within { pointer-events: auto; }
 /* 編號以外的內容平常隱藏 */
@@ -365,7 +365,7 @@
 /* 網址：黑底白字的標籤，單行，太長以「…」截斷，完整網址在 title */
 .screenshot_image_url { min-width: 0; overflow: hidden; padding: 1px 6px; background: #000; border-radius: 4px; color: #fff; font-size: 12px; line-height: 18px; text-overflow: ellipsis; white-space: nowrap; }
 /* 複製網址：緊接在網址後面 */
-.screenshot_image_copyUrl { display: flex; flex-shrink: 0; align-items: center; justify-content: center; width: 20px; height: 20px; margin-left: -2px; margin-right: auto; padding: 0; background: rgba(0, 0, 0, .6); border: 0; border-radius: 4px; color: #e2e8f0; cursor: pointer; transition: background-color .15s ease, color .15s ease; }
+.screenshot_image_copyUrl { display: flex; flex-shrink: 0; align-items: center; justify-content: center; width: 20px; height: 20px; margin-right: auto; padding: 0; background: rgba(0, 0, 0, .6); border: 0; border-radius: 4px; color: #e2e8f0; cursor: pointer; transition: background-color .15s ease, color .15s ease; }
 .screenshot_image_copyUrl:hover { background: #000; color: #fff; }
 .screenshot_image_copyUrl > svg { width: 12px; height: 12px; }
 /* 刪除：在標題列最右邊 */
@@ -386,12 +386,12 @@
 
 /* 圖片上的按鈕：左下在網頁上顯示，右下複製、下載（刪除在卡片標題列；點圖片本身是放大編輯）；滑過卡片或鍵盤移到按鈕時才出現
    整層貼齊圖片內緣，用 grid 分到角落；空白處不攔截滑鼠，點得到底下的縮圖 */
-.screenshot_imageTools { position: absolute; inset: 6px; display: grid; grid-template-columns: auto 1fr auto auto; grid-template-rows: 1fr auto; gap: 4px; opacity: 0; pointer-events: none; transition: opacity .15s ease; }
-/* 按鈕群周圍的安全區：左下、右下兩群各往外延伸 6px（到圖片邊緣），點偏了不會點到圖片進入放大編輯，也不觸發按鈕 */
+.screenshot_imageTools { position: absolute; inset: 4px; display: grid; grid-template-columns: auto 1fr auto auto; grid-template-rows: 1fr auto; gap: 2px; opacity: 0; pointer-events: none; transition: opacity .15s ease; }
+/* 按鈕群周圍的安全區：靠圖片邊緣的兩側延伸 4px 貼齊邊緣，朝圖片內側多留 8px；點偏了不會點到圖片進入放大編輯，也不觸發按鈕 */
 .screenshot_imageTools::before,
-.screenshot_imageTools::after { content: ''; margin: -6px; pointer-events: auto; cursor: default; }
-.screenshot_imageTools::before { grid-area: 2 / 1; }
-.screenshot_imageTools::after { grid-area: 2 / 3 / 3 / 5; }
+.screenshot_imageTools::after { content: ''; pointer-events: auto; cursor: default; }
+.screenshot_imageTools::before { grid-area: 2 / 1; margin: -8px -8px -4px -4px; }
+.screenshot_imageTools::after { grid-area: 2 / 3 / 3 / 5; margin: -8px -4px -4px -8px; }
 .screenshot_imageTools > ._tool_view { grid-area: 2 / 1; }
 .screenshot_imageTools > ._tool_copy { grid-area: 2 / 3; }
 .screenshot_imageTools > ._tool_download { grid-area: 2 / 4; }

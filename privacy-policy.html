@@ -18,25 +18,21 @@
 <body>
   <h1>隱私權政策</h1>
   <p>最後更新：2026 年 12 月 1 日</p>
-  <p>本擴充功能（Worklohas 的擴充功能）提供多項獨立功能，其中<strong>剪貼簿</strong>與<strong>帳密管理</strong>功能需透過 Google OAuth 登入，且僅對 <strong>@worklohas.com</strong> 網域的 Google 帳號生效；非 Worklohas 團隊成員即使安裝本擴充功能，也無法通過身份驗證使用這兩項功能。</p>
-  <p>其餘功能——NUEIP 快速打卡、Worklohas Portal 介面樣式、截圖標註工具——不需要 Google 登入，任何安裝本擴充功能的使用者皆可直接使用。</p>
+  <p>本擴充功能（Worklohas 的擴充功能）提供多項獨立功能，皆不需要登入任何帳號，也不會收集使用者的身分資料。本擴充功能沒有自己的伺服器，所有資料只存在使用者的瀏覽器，或透過 Chrome 內建的同步功能存在使用者自己的 Chrome 帳號中。</p>
 
   <h2>收集的資料</h2>
 
-  <h3>1. Google 帳號資訊</h3>
-  <p>透過 Google OAuth 2.0 取得使用者的 Google 帳號 email，僅用於驗證身份。</p>
-
-  <h3>2. 剪貼簿資料</h3>
+  <h3>1. 剪貼簿資料</h3>
   <p>使用者於擴充功能內手動新增的標題、內容、群組等文字資料。</p>
 
-  <h3>3. 帳號密碼資料（帳密管理功能）</h3>
+  <h3>2. 帳號密碼資料（帳密管理功能）</h3>
   <p>當使用者於 <strong>*.worklohas.com</strong> 或 <strong>*.worklohas.dev</strong> 網域的頁面上出現登入表單時，本擴充功能會顯示帳密管理面板；使用者送出表單登入時，會<strong>自動擷取該表單的帳號與密碼</strong>並提示儲存，供日後於相同網站快速填入使用。</p>
-  <p><strong>密碼目前以明文形式儲存，未經加密</strong>，僅透過使用者自己的 Google 帳號存取權限保護。</p>
+  <p><strong>密碼以明文形式儲存，未經本擴充功能另外加密</strong>，與剪貼簿資料一同存於 Chrome 的同步儲存空間，由使用者的 Chrome 帳號保護。</p>
 
-  <h3>4. NUEIP 出勤資料</h3>
+  <h3>3. NUEIP 出勤資料</h3>
   <p>於 <strong>cloud.nueip.com</strong> 出勤紀錄頁面，讀取該頁面顯示的出勤資料（如上下班時間、請假、加班紀錄），用於判斷是否需要自動送出補卡申請。此資料僅在瀏覽器與 NUEIP 網站之間讀寫，不會傳送至 Google 或任何其他第三方。</p>
 
-  <h3>5. 截圖資料（截圖標註工具）</h3>
+  <h3>4. 截圖資料（截圖標註工具）</h3>
   <p>僅在使用者<strong>主動開啟</strong>截圖工具（點擊 Popup 按鈕或按下快捷鍵）後，才會擷取目前分頁的畫面；整頁截圖則需使用者在工具中另外觸發。擷取的內容包含：</p>
   <ul>
     <li>使用者框選範圍或整個網頁的截圖圖片</li>
@@ -45,19 +41,18 @@
   </ul>
   <p>截圖可能包含該網頁上顯示的任何內容，請使用者自行留意截取範圍。上述資料<strong>僅儲存於使用者瀏覽器本機（chrome.storage.local）</strong>，不會上傳至任何伺服器；只有在使用者按下「複製」或「下載」時，圖片才會放入使用者的剪貼簿或存成檔案。</p>
 
-  <h3>6. LINE Today 文章與留言（today.line.me）</h3>
+  <h3>5. LINE Today 文章與留言（today.line.me）</h3>
   <p>於 <strong>today.line.me</strong> 頁面，向 LINE Today 網站讀取文章的公開留言、按讚數等資料，用於快速載入留言與批次匯出。使用者按下匯出時，資料存成 JSON／Markdown 檔案下載到使用者電腦；這些資料只在使用者瀏覽器與 LINE Today 網站之間傳輸，不會傳送至 Google 或任何其他第三方。</p>
 
-  <h3>7. 591 房屋網物件列表（591.com.tw）</h3>
+  <h3>6. 591 房屋網物件列表（591.com.tw）</h3>
   <p>於 <strong>rent.591.com.tw</strong>、<strong>sale.591.com.tw</strong> 列表頁，讀取頁面上已載入的物件資料並改以表格顯示，不另外向其他網站傳送資料，也不會儲存。</p>
 
-  <h3>8. 本機偏好設定</h3>
-  <p>各網站功能開關與群組收合狀態、自動補卡時間偏好、帳密管理面板位置與收合狀態、截圖工具的畫筆顏色與工具列／截圖清單的位置及寬度、Google 試算表 ID 快取等介面設定，僅儲存於使用者瀏覽器的本機儲存空間（chrome.storage.local），不會離開使用者裝置。</p>
+  <h3>7. 本機偏好設定</h3>
+  <p>各網站功能開關與群組收合狀態、自動補卡時間偏好、帳密管理面板位置與收合狀態、截圖工具的畫筆顏色與工具列／截圖清單的位置及寬度等介面設定，僅儲存於使用者瀏覽器的本機儲存空間（chrome.storage.local），不會離開使用者裝置。</p>
 
   <h2>資料用途</h2>
   <ul>
-    <li>驗證使用者為授權的 Worklohas 團隊成員</li>
-    <li>讀寫使用者個人 Google Sheets 中的剪貼簿資料</li>
+    <li>儲存使用者自行新增的剪貼簿文字，供快速複製</li>
     <li>儲存與自動填入使用者於 worklohas.com / worklohas.dev 網域的帳號密碼</li>
     <li>讀取 NUEIP 出勤資料以提供自動補卡功能</li>
     <li>讀取 LINE Today 公開留言以提供快速載入與匯出功能，讀取 591 物件列表以表格顯示</li>
@@ -67,8 +62,7 @@
 
   <h2>資料儲存與分享</h2>
   <ul>
-    <li>剪貼簿資料與帳號密碼資料，皆儲存於<strong>使用者自己的 Google 試算表</strong>（分別位於 ClipBoard、Passwords 分頁），Worklohas 團隊或本擴充功能開發者皆無法存取該試算表</li>
-    <li>本擴充功能透過 Google Sheets API 讀寫上述試算表內容，並透過 Google Drive API（<code>drive.file</code> 權限範圍）搜尋或建立該試算表檔案——此權限範圍僅限本擴充功能自己建立或開啟過的檔案，無法讀取使用者雲端硬碟中的其他檔案</li>
+    <li>剪貼簿資料與帳號密碼資料儲存於 <strong>chrome.storage.sync</strong>：使用者的 Chrome 有登入並開啟同步時，由 Chrome 同步到使用者自己其他登入同一帳號的電腦；未開啟同步時只存在本機。Worklohas 團隊或本擴充功能開發者皆無法存取這些資料</li>
     <li>NUEIP 出勤資料僅在使用者瀏覽器與 cloud.nueip.com 之間傳輸，不會經過 Google 或任何第三方伺服器</li>
     <li>截圖與標註資料、本機偏好設定僅存於使用者瀏覽器的 chrome.storage.local，不會上傳或分享</li>
     <li>本擴充功能不會將任何資料傳送至 Worklohas 以外的第三方伺服器，也不會出售任何使用者資料</li>
@@ -77,16 +71,15 @@
   <h2>使用者資料管理</h2>
   <ul>
     <li>帳密管理面板中的每筆帳密皆可由使用者自行刪除</li>
+    <li>擴充功能的「選項」頁可檢視、編輯、刪除所有剪貼簿與帳密資料，檢視、刪除截圖清單，也可勾選要匯出為 JSON 備份檔（存到使用者電腦）或要清除的資料</li>
     <li>截圖清單中的每張截圖皆可由使用者個別移除或全部移除</li>
-    <li>使用者可直接於 Google 試算表中編輯或刪除剪貼簿與帳密資料</li>
-    <li>於擴充功能內登出 Google 帳號，將清除本機快取的試算表 ID；移除擴充功能則會清除所有本機偏好設定</li>
+    <li>移除擴充功能會清除所有本機資料與偏好設定</li>
   </ul>
 
   <h2>使用權限說明</h2>
   <ul>
-    <li><strong>storage</strong>：儲存前述本機偏好設定與截圖資料</li>
+    <li><strong>storage</strong>：以 chrome.storage.sync 儲存剪貼簿與帳密資料，以 chrome.storage.local 儲存前述本機偏好設定與截圖資料</li>
     <li><strong>unlimitedStorage</strong>：截圖圖片（尤其整頁截圖）容量較大，避免超出預設的本機儲存上限；資料仍只存在使用者瀏覽器</li>
-    <li><strong>identity</strong>：處理 Google OAuth 登入與權杖管理</li>
     <li><strong>clipboardWrite</strong>：將剪貼簿項目內容、截圖圖片與網址複製到使用者剪貼簿</li>
     <li><strong>activeTab</strong>、<strong>scripting</strong>：使用者主動開啟截圖工具時，將工具介面注入目前分頁並擷取可見畫面；整頁截圖無法使用偵錯介面時，改為自動逐段捲動網頁、分段擷取可見畫面再拼接，截完捲回原位</li>
     <li><strong>debugger</strong>：僅用於「整頁截圖」，使用與 Chrome 開發者工具「Capture full size screenshot」相同的方式截取整個網頁；截圖完成後立即中斷連線，不讀取、不修改網頁內容或網路請求</li>
@@ -94,7 +87,6 @@
       <ul>
         <li>nueip.com、worklohas.com、worklohas.dev：在對應網站注入打卡、帳密管理、介面樣式功能</li>
         <li>today.line.me、591.com.tw：在對應網站注入留言快速載入、批次匯出、列表表格化功能</li>
-        <li>Google APIs：讀寫使用者自己的 Google 試算表</li>
         <li>所有網站（&lt;all_urls&gt;）：僅供截圖工具使用——讓使用者在任意網頁開啟工具、在同一分頁換頁後保留工具並繼續截圖。未開啟截圖工具時，本擴充功能不會在這些網站注入任何程式或讀取其內容</li>
       </ul>
     </li>

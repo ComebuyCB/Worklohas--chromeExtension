@@ -9,14 +9,10 @@ body:has(.iframe-col:not([hidden]) ~ .iframe-col:not([hidden])) { width: 800px; 
 .wl-header-brand { display: flex; align-items: center; gap: 8px; }
 .wl-header-icon { color: #38bdf8; font-size: 16px; }
 .wl-header-title { font-size: 16px; font-weight: 700; color: #f1f5f9; letter-spacing: .04em; }
-.wl-auth-status { display: none; position: absolute; right: 3px; bottom: 4px; width: 7px; height: 7px; background: #4ade80; border-radius: 50%; box-shadow: 0 0 0 1.5px #1e293b; }
-body.is_authed .wl-auth-status { display: block; }
 .wl-btn-gear { --bs-btn-active-color: #f9f9f9; --bs-btn-hover-color: #f1f5f9; position: relative; padding: 4px 6px; background: none; border: none; color: #94a3b8; font-size: 14px; transition: color .15s; }
 .wl-header .dropdown-menu { min-width: 140px; padding: 4px 0; border-color: #e2e8f0; border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,.15); }
 .wl-header .dropdown-item { font-size: 13px; padding: 7px 14px; color: #334155; }
 .wl-header .dropdown-item:hover { background: #f1f5f9; }
-.wl-header .dropdown-item.text-danger { color: #dc3545; }
-.wl-header .dropdown-item.text-danger:hover { background: #fff1f0; }
 .wl-header .wl-dropdown-check { cursor: pointer; }
 
 /* ── Iframe row ───────────────────────────────────────── */

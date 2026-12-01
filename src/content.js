@@ -78,11 +78,60 @@ chrome.runtime.onMessage.addListener(function(message, sender, sendResponse) {
   return true; // 保持消息通道開啟
 });
 
-// 帳密管理只開放給這些網域（background.js 會再依 sender.url 檢查一次）
+// 帳密管理只開放給這些網域
 const PM_HOSTS = ['worklohas.com', 'worklohas.dev'];
 
-function _isPMHost(hostname) {
-  return PM_HOSTS.some(domain => hostname === domain || hostname.endsWith('.' + domain));
+// 目前頁面的網站名稱，格式與 inject/worklohas.com/index.js 的 site 相同；不符合時回傳 null
+// 一律由網址算出，不採用網頁送來的 site，避免網頁讀取或改動其他網站的帳密
+function _getPMSite() {
+  const { protocol, hostname, pathname } = location;
+  if (protocol !== 'https:') return null;
+  if (!PM_HOSTS.some(domain => hostname === domain || hostname.endsWith('.' + domain))) return null;
+  const isAdmin = pathname === '/admin' || pathname.startsWith('/admin/');
+  return hostname + (isAdmin ? '/admin' : '');
+}
+
+// 帳密管理：inject 腳本在網頁環境無法使用 chrome API，由這裡代為讀寫（資料在 _shared/store.js 的 wlPMStore）
+const PM_ACTIONS = {
+  // 面板位置與收合狀態，只存本機
+  async pm_get_state() {
+    const result = await chrome.storage.local.get('wl_pm_settings');
+    return result.wl_pm_settings || {};
+  },
+  async pm_save_state(data) {
+    await chrome.storage.local.set({ wl_pm_settings: data });
+  },
+  async pm_list(data, site) {
+    return { status: 'success', items: await wlPMStore.list(site) };
+  },
+  // 帳密是在登入頁暫存、下一頁才送出，兩頁屬於同一網站才寫入
+  async pm_add(data, site) {
+    if (data.site !== site) throw new Error('網站不符');
+    await wlPMStore.add({ site, account: data.account, password: data.password });
+    return { status: 'success' };
+  },
+  // 只能刪除目前網站的帳密
+  async pm_delete(data, site) {
+    const item = await wlPMStore.get(data.id);
+    if (item?.site !== site) throw new Error('網站不符');
+    await wlPMStore.remove([data.id]);
+    return { status: 'success' };
+  },
+};
+
+async function _handlePMMessage(message) {
+  const site = _getPMSite();
+  const action = PM_ACTIONS[message.type];
+  if (!site || !action) return;
+
+  let data;
+  try {
+    data = await action(message.data || {}, site);
+  } catch (error) {
+    data = { status: 'error', error: error.message };
+  }
+  if (message.requestId === null) return; // 不需要回覆
+  window.postMessage({ from: 'content.js', to: message.from, requestId: message.requestId, data }, location.origin);
 }
 
 // 監聽來自注入腳本(inject/*)的消息
@@ -94,35 +143,7 @@ window.addEventListener('message', (event) => {
   if (!message?.from || message.to !== 'content.js' || !message?.type) { return; }
 
   if (message.type.startsWith('pm_')) {
-    if (!_isPMHost(location.hostname)) { return; }
-
-    // PM UI state：直接在 content.js 存取 storage.local，不需轉發 background
-    if (message.type === 'pm_save_state') {
-      chrome.storage.local.set({ wl_pm_settings: message.data });
-      return;
-    }
-    if (message.type === 'pm_get_state') {
-      chrome.storage.local.get(['wl_pm_settings'], (result) => {
-        window.postMessage({ from: 'content.js', to: message.from, requestId: message.requestId, data: result.wl_pm_settings || {} }, location.origin);
-      });
-      return;
-    }
-
-    // PM bridge：帳密管理訊息中轉至 background.js（inject 腳本在 page world，無法直接呼叫 chrome API）
-    new Promise(resolve => {
-      chrome.runtime.sendMessage(
-        { from: message.from, to: 'background.js', type: message.type, data: message.data || {} },
-        resolve
-      );
-    }).then(response => {
-      if (message.requestId === null) return; // fire and forget
-      window.postMessage({
-        from: 'content.js',
-        to: message.from,
-        requestId: message.requestId,
-        data: response?.data
-      }, location.origin);
-    });
+    _handlePMMessage(message);
     return;
   }
 

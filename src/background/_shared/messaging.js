@@ -1,12 +1,12 @@
 // ── 訊息收發 ──────────────────────────────────────────────
 // 各主題用 onMessages 登記自己的訊息類型，這裡統一接收、回應
-// 訊息類型以功能為前綴：auth_、clip_、pm_、favicon_、screenshot_
+// 訊息類型以功能為前綴：favicon_、screenshot_
 // 收件者名稱沿用 'background.js'（popup、content script 都用這個名稱送訊息），不是實際檔名
 // 處理函式回傳的物件就是回應的 data；沒有回傳時回應 { status: 'success' }，丟錯時回應 { status: 'error', error }
 const MESSAGE_HANDLERS = {};
 
 // handlers：{ 訊息類型: async (context) => data }
-// context：{ message, sender, data }，經 wrapHandlers 包裝後可再多出其他欄位（例如 token、sheetId）
+// context：{ message, sender, data }，經 wrapHandlers 包裝後可再多出其他欄位
 function onMessages(handlers) {
   Object.entries(handlers).forEach(([type, handler]) => {
     if (MESSAGE_HANDLERS[type]) throw new Error(`訊息類型重複登記：${type}`);

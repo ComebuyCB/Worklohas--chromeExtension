@@ -80,7 +80,7 @@ class PasswordManager {
       if (fillBtn) this._fill(fillBtn.dataset.account, fillBtn.dataset.password)
 
       const delBtn = e.target.closest('.js-wl-pm-del')
-      if (delBtn) this._delete(parseInt(delBtn.dataset.row))
+      if (delBtn) this._delete(delBtn.dataset.id)
 
       const eyeBtn = e.target.closest('.js-wl-pm-eye')
       if (eyeBtn) this._togglePwd(eyeBtn)
@@ -199,13 +199,13 @@ class PasswordManager {
     document.querySelectorAll(this.passwordSelectors).forEach(el => setVal(el, password))
   }
 
-  async _delete(row) {
+  async _delete(id) {
     if (!confirm('確定刪除這筆帳密？')) return
-    const res = await this._send('pm_delete', { row })
+    const res = await this._send('pm_delete', { id })
     if (res?.status === 'success') {
       this._loadCredentials()
     } else {
-      alert('刪除失敗')
+      alert('刪除失敗：' + (res?.error || '未知錯誤'))
     }
   }
 
@@ -219,7 +219,7 @@ class PasswordManager {
     this.loadingEl.style.display = 'none'
 
     if (!res || res.status === 'error') {
-      this.noauthEl.textContent   = '請先在擴充功能中登入 Google'
+      this.noauthEl.textContent   = '讀取失敗：' + (res?.error || '請重新整理頁面')
       this.noauthEl.style.display = ''
       return
     }
@@ -250,7 +250,7 @@ class PasswordManager {
       delBtn.className    = 'wlPm_delBtn js-wl-pm-del'
       delBtn.type         = 'button'
       delBtn.textContent  = '×'
-      delBtn.dataset.row  = item.row
+      delBtn.dataset.id   = item.id
 
       const accName = document.createElement('span')
       accName.className   = 'wlPm_accName'

@@ -62,7 +62,7 @@ const inject_sites = {
   },
   "worklohas-portal": {
     "info": {
-      "title": "Worklohas Portal",
+      "title": "Worklohas Projects",
       "description": "Zoho 詳細視窗化樣式",
       "group": "一般",
       "favicon": "https://static.zohocdn.com/projects/images/faviconIndication_0d933_.ico",

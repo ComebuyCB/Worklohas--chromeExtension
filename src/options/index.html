@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>選項與說明 - Worklohas 擴充功能</title>
+  <link href="/static/plugins/bootstrap-5.3.8/css/bootstrap.min.css" rel="stylesheet">
+  <link href="/static/plugins/fontawesome-free-7.2.0-web/css/all.min.css" rel="stylesheet">
+  <link href="main.css" rel="stylesheet">
+  <script src="/static/plugins/jquery-3.6.4/jquery.min.js"></script>
+  <script src="/static/plugins/bootstrap-5.3.8/js/bootstrap.bundle.min.js"></script>
+  <script src="/src/inject-config.js"></script>
+  <script src="/src/_shared/store.js"></script>
+  <script src="main.js" defer></script>
+  <script src="clipboard.js" defer></script>
+  <script src="passwords.js" defer></script>
+  <script src="screenshots.js" defer></script>
+  <script src="backup.js" defer></script>
+</head>
+<body>
+  <!-- 與 popup 相同的 header：標題顯示 manifest 名稱與版本 -->
+  <header class="options_header">
+    <button class="options_header-toggle js-sidebar-toggle" type="button" aria-controls="options-sidebar" aria-expanded="true" title="收合側欄" aria-label="收合側欄"><i class="fas fa-bars"></i></button>
+    <i class="fas fa-layer-group options_header-icon"></i>
+    <h1 class="options_header-title js-app-title"></h1>
+  </header>
+
+  <div class="options_layout">
+    <!-- 左側欄：依群組列出分頁，可收合成只剩圖示；網址 hash 對應分頁，例如 #clipboard -->
+    <nav class="options_sidebar" id="options-sidebar" aria-label="選項分頁">
+      <div class="nav flex-column options_tabs" role="tablist" aria-orientation="vertical">
+        <p class="options_tabs-group">說明</p>
+        <button class="nav-link active" id="tab-help" type="button" data-bs-toggle="pill" data-bs-target="#pane-help" role="tab" data-hash="help" title="功能說明"><i class="fas fa-circle-question fa-fw"></i><span class="options_tabs-text">功能說明</span></button>
+        <p class="options_tabs-group">資料管理</p>
+        <button class="nav-link" id="tab-clipboard" type="button" data-bs-toggle="pill" data-bs-target="#pane-clipboard" role="tab" data-hash="clipboard" title="剪貼簿"><i class="fas fa-clipboard fa-fw"></i><span class="options_tabs-text">剪貼簿</span></button>
+        <button class="nav-link" id="tab-passwords" type="button" data-bs-toggle="pill" data-bs-target="#pane-passwords" role="tab" data-hash="passwords" title="測試帳密"><i class="fas fa-key fa-fw"></i><span class="options_tabs-text">測試帳密</span></button>
+        <button class="nav-link" id="tab-screenshots" type="button" data-bs-toggle="pill" data-bs-target="#pane-screenshots" role="tab" data-hash="screenshots" title="截圖清單"><i class="fas fa-images fa-fw"></i><span class="options_tabs-text">截圖清單</span></button>
+        <p class="options_tabs-group">維護</p>
+        <button class="nav-link" id="tab-backup" type="button" data-bs-toggle="pill" data-bs-target="#pane-backup" role="tab" data-hash="backup" title="備份與容量"><i class="fas fa-database fa-fw"></i><span class="options_tabs-text">備份與容量</span></button>
+      </div>
+    </nav>
+
+  <main class="options_main">
+  <div class="container help_container tab-content">
+
+    <!-- ── 功能說明 ── -->
+    <div class="tab-pane fade show active" id="pane-help" role="tabpanel">
+      <div class="options_title">
+        <h2 class="options_title-text">功能說明</h2>
+        <p class="options_title-desc">各網站功能與工具的用途</p>
+      </div>
+      <div class="d-flex flex-column gap-3">
+      <section class="card">
+        <h2 class="card-header help_card-title">功能</h2>
+        <div class="card-body d-flex flex-column gap-3">
+          <div class="help_group">
+            <ul class="row row-cols-1 g-3 list-unstyled mb-0">
+              <li class="col">
+                <div class="help_feature">
+                  <div class="help_feature-icon"><i class="fas fa-globe js-site-icon" data-site-key="nueip"></i></div>
+                  <div>
+                    <h3 class="help_feature-title">NUEIP 快速打卡</h3>
+                    <p class="help_feature-desc">在出勤紀錄頁一次補上缺少的打卡，並可試算遲到請假時數。</p>
+                  </div>
+                </div>
+              </li>
+              <li class="col">
+                <div class="help_feature">
+                  <div class="help_feature-icon"><i class="fas fa-globe js-site-icon" data-site-key="worklohas-portal"></i></div>
+                  <div>
+                    <h3 class="help_feature-title">Worklohas Projects</h3>
+                    <p class="help_feature-desc">強化 Zoho Projects 介面，可調整視窗寬度及快速捲動。</p>
+                  </div>
+                </div>
+              </li>
+              <li class="col">
+                <div class="help_feature">
+                  <div class="help_feature-icon"><i class="fas fa-globe js-site-icon" data-site-key="worklohas-pm"></i></div>
+                  <div>
+                    <h3 class="help_feature-title">測試站帳密管理<span class="help_feature-badge">同步</span></h3>
+                    <p class="help_feature-desc">在 worklohas 網域下的登入頁，會自動記錄並可填入帳密；也可在「測試帳密」分頁管理。</p>
+                  </div>
+                </div>
+              </li>
+            </ul>
+          </div>
+          <div class="help_group">
+            <ul class="row row-cols-1 g-3 list-unstyled mb-0">
+              <li class="col">
+                <div class="help_feature">
+                  <div class="help_feature-icon"><i class="fas fa-clipboard"></i></div>
+                  <div>
+                    <h3 class="help_feature-title">剪貼簿<span class="help_feature-badge">同步</span></h3>
+                    <p class="help_feature-desc">自訂儲存常用文字，點一下就能複製；也可在「剪貼簿」分頁管理。</p>
+                  </div>
+                </div>
+              </li>
+              <li class="col">
+                <div class="help_feature">
+                  <div class="help_feature-icon"><i class="fas fa-crop-simple"></i></div>
+                  <div>
+                    <h3 class="help_feature-title">截圖工具<span class="help_feature-badge is_local">本地</span><span class="help_feature-badge is_anysite">任意網站</span></h3>
+                    <p class="help_feature-desc">框選區塊或整頁截圖，可畫線、加框、寫字標記，一鍵複製或下載；會記住截圖的網址與位置，隨時能回到原處，重新截圖或繼續編輯。</p>
+                  </div>
+                </div>
+              </li>
+            </ul>
+          </div>
+          <div class="help_group">
+            <ul class="row row-cols-1 g-3 list-unstyled mb-0">
+              <li class="col">
+                <div class="help_feature">
+                  <div class="help_feature-icon"><i class="fas fa-globe js-site-icon" data-site-key="line-today"></i></div>
+                  <div>
+                    <h3 class="help_feature-title">LINE Today 留言快速載入</h3>
+                    <p class="help_feature-desc">文章頁一次載入留言，不用每次捲動才多 5 則，可切換最新／熱門。左側面板可批次讀取多篇文章與留言，匯出 JSON／Markdown。</p>
+                  </div>
+                </div>
+              </li>
+              <li class="col">
+                <div class="help_feature">
+                  <div class="help_feature-icon"><i class="fas fa-globe js-site-icon" data-site-key="house-591"></i></div>
+                  <div>
+                    <h3 class="help_feature-title">591 房屋網</h3>
+                    <p class="help_feature-desc">租屋、買屋列表改以表格顯示，方便比較。</p>
+                  </div>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-header help_card-title">資料存在哪裡？</h2>
+        <div class="card-body d-flex flex-column gap-3">
+          <div class="help_group">
+            <h3 class="help_storage-title">同步儲存空間<span class="help_feature-badge">同步</span></h3>
+            <p class="help_storage-desc">Chrome 有登入並開啟同步時，會跟著你的 Chrome 帳號同步到其他電腦；沒有開啟同步時只存在這台電腦。不需要另外登入，開發者也無法存取。上限約 100KB，可在「備份與容量」查看用量。</p>
+            <ul class="row row-cols-1 g-2 list-unstyled mb-0">
+              <li class="col">
+                <div class="help_feature align-items-center">
+                  <div class="help_feature-icon"><i class="fas fa-clipboard"></i></div>
+                  <h4 class="help_feature-title mb-0">剪貼簿</h4>
+                </div>
+              </li>
+              <li class="col">
+                <div class="help_feature align-items-center">
+                  <div class="help_feature-icon"><i class="fas fa-globe js-site-icon" data-site-key="worklohas-pm"></i></div>
+                  <h4 class="help_feature-title mb-0">測試站帳密管理</h4>
+                </div>
+              </li>
+            </ul>
+          </div>
+          <div class="help_group">
+            <h3 class="help_storage-title">只存在這台電腦<span class="help_feature-badge is_local">本地</span></h3>
+            <p class="help_storage-desc">存在瀏覽器的本機儲存空間，不會同步到其他電腦，也不會上傳；可在「截圖清單」檢視。</p>
+            <ul class="row row-cols-1 g-2 list-unstyled mb-0">
+              <li class="col">
+                <div class="help_feature align-items-center">
+                  <div class="help_feature-icon"><i class="fas fa-crop-simple"></i></div>
+                  <h4 class="help_feature-title mb-0">截圖工具</h4>
+                </div>
+              </li>
+            </ul>
+          </div>
+          <p class="small text-muted mb-0">三者都可以在「備份與容量」匯出成 JSON 備份。</p>
+        </div>
+      </section>
+      </div>
+    </div>
+
+    <!-- ── 剪貼簿 ── -->
+    <div class="tab-pane fade" id="pane-clipboard" role="tabpanel">
+      <div class="options_title">
+        <h2 class="options_title-text">剪貼簿</h2>
+        <p class="options_title-desc">常用文字，在 popup 點一下就能複製；跟著 Chrome 帳號同步</p>
+      </div>
+      <!-- 群組分頁：全部、一般與各群組；選中的群組旁有編輯鈕 -->
+      <div class="options_group-tabs js-clip-tabs" role="tablist" aria-label="群組"></div>
+      <div class="options_toolbar">
+        <input class="form-control form-control-sm options_search js-clip-search" type="search" placeholder="搜尋標題或內容" aria-label="搜尋">
+        <span class="small text-muted js-clip-count"></span>
+        <button class="btn btn-sm btn-primary ms-auto js-clip-add" type="button"><i class="fas fa-plus me-1"></i>新增</button>
+      </div>
+      <section class="card options_card">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle options_table js-clip-table">
+            <thead>
+              <tr>
+                <th class="options_col-drag"><span class="visually-hidden">排序</span></th>
+                <th class="options_col-group">群組</th>
+                <th class="options_col-title">標題</th>
+                <th>複製文字</th>
+                <th class="options_col-actions">操作</th>
+              </tr>
+            </thead>
+            <tbody class="js-clip-body"></tbody>
+          </table>
+        </div>
+        <p class="options_empty js-clip-empty">尚無項目</p>
+      </section>
+    </div>
+
+    <!-- ── 測試帳密 ── -->
+    <div class="tab-pane fade" id="pane-passwords" role="tabpanel">
+      <div class="options_title">
+        <h2 class="options_title-text">測試帳密</h2>
+        <p class="options_title-desc">在 worklohas 測試站登入時自動記錄；跟著 Chrome 帳號同步</p>
+      </div>
+      <div class="options_toolbar">
+        <div class="input-group input-group-sm options_search-group">
+          <select class="form-select js-pm-field" aria-label="搜尋欄位">
+            <option value="all">全部欄位</option>
+            <option value="site">網站</option>
+            <option value="account">帳號</option>
+          </select>
+          <input class="form-control js-pm-search" type="search" placeholder="搜尋" aria-label="搜尋關鍵字">
+        </div>
+        <span class="small text-muted js-pm-count"></span>
+        <button class="btn btn-sm btn-outline-secondary ms-auto js-pm-eye-all" type="button" aria-pressed="false"><i class="fas fa-eye me-1"></i><span class="js-pm-eye-all-text">顯示全部密碼</span></button>
+        <button class="btn btn-sm btn-primary js-pm-add" type="button"><i class="fas fa-plus me-1"></i>新增</button>
+      </div>
+      <section class="card options_card">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle options_table">
+            <thead>
+              <tr>
+                <th aria-sort="none"><button class="options_sort js-pm-sort" type="button" data-key="site">網站<i class="fas fa-sort options_sort-icon"></i></button></th>
+                <th aria-sort="none"><button class="options_sort js-pm-sort" type="button" data-key="account">帳號<i class="fas fa-sort options_sort-icon"></i></button></th>
+                <th>密碼</th>
+                <th class="options_col-time" aria-sort="none"><button class="options_sort js-pm-sort" type="button" data-key="timestamp">最後登入<i class="fas fa-sort options_sort-icon"></i></button></th>
+                <th class="options_col-actions">操作</th>
+              </tr>
+            </thead>
+            <tbody class="js-pm-body"></tbody>
+          </table>
+        </div>
+        <p class="options_empty js-pm-empty"></p>
+      </section>
+    </div>
+
+    <!-- ── 截圖清單（只能檢視，編輯請回到網頁上的截圖工具）── -->
+    <div class="tab-pane fade" id="pane-screenshots" role="tabpanel">
+      <div class="options_title">
+        <h2 class="options_title-text">截圖清單</h2>
+        <p class="options_title-desc">截圖工具存在這台電腦的截圖，可複製、下載或回到原網頁；要編輯請在網頁上開啟截圖工具</p>
+      </div>
+      <div class="options_toolbar">
+        <div class="options_shot-tabs" role="tablist" aria-label="截圖種類">
+          <button class="options_shot-tab is_active js-shot-tab" type="button" role="tab" data-tab="block" aria-selected="true">區塊<span class="options_group-count js-shot-count" data-tab="block"></span></button>
+          <button class="options_shot-tab js-shot-tab" type="button" role="tab" data-tab="page" aria-selected="false">整頁<span class="options_group-count js-shot-count" data-tab="page"></span></button>
+        </div>
+        <span class="small text-muted ms-2 js-shot-notice" hidden><i class="fas fa-circle-info me-1"></i>截圖工具開啟中，請在該分頁刪除截圖</span>
+        <button class="btn btn-sm btn-outline-secondary ms-auto js-shot-cols" type="button"></button>
+      </div>
+      <div class="options_shots js-shot-list"></div>
+      <p class="options_empty options_card card js-shot-empty" hidden></p>
+    </div>
+
+    <!-- ── 備份與容量 ── -->
+    <div class="tab-pane fade" id="pane-backup" role="tabpanel">
+      <div class="options_title">
+        <h2 class="options_title-text">備份與容量</h2>
+        <p class="options_title-desc">同步空間用量，匯出、匯入或清除剪貼簿、測試帳密與截圖清單</p>
+      </div>
+      <div class="d-flex flex-column gap-3">
+      <section class="card">
+        <h2 class="card-header help_card-title">同步空間用量</h2>
+        <div class="card-body">
+          <div class="progress mb-2" role="progressbar" aria-label="同步空間用量">
+            <div class="progress-bar js-usage-bar"></div>
+          </div>
+          <p class="mb-0 small text-muted js-usage-text"></p>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-header help_card-title">匯出</h2>
+        <div class="card-body">
+          <p class="small text-muted">選擇要備份的資料，存成一個 JSON 檔。<strong class="text-danger">檔案內的密碼未加密，請妥善保管。</strong></p>
+          <button class="btn btn-sm btn-outline-primary js-export-open" type="button"><i class="fas fa-download me-1"></i>匯出 JSON…</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-header help_card-title">匯入</h2>
+        <div class="card-body">
+          <input class="form-control form-control-sm mb-2 js-import-file" type="file" accept=".json,application/json" aria-label="選擇備份檔">
+          <div class="options_import js-import-preview" hidden>
+            <p class="mb-2 small js-import-summary"></p>
+            <p class="mb-1 small text-muted">勾選要匯入的內容：</p>
+            <div class="mb-3">
+              <div class="form-check">
+                <input class="form-check-input js-import-target" id="import-clipboard" type="checkbox" value="clipboard" checked>
+                <label class="form-check-label" for="import-clipboard">剪貼簿 <span class="small text-muted js-import-count" data-target="clipboard"></span></label>
+              </div>
+              <div class="form-check">
+                <input class="form-check-input js-import-target" id="import-passwords" type="checkbox" value="passwords" checked>
+                <label class="form-check-label" for="import-passwords">測試帳密 <span class="small text-muted js-import-count" data-target="passwords"></span></label>
+              </div>
+              <div class="form-check">
+                <input class="form-check-input js-import-target" id="import-screenshots" type="checkbox" value="screenshots" checked>
+                <label class="form-check-label" for="import-screenshots">截圖清單 <span class="small text-muted js-import-count" data-target="screenshots"></span> <span class="small text-danger js-import-size"></span></label>
+              </div>
+              <div class="form-text js-import-shot-notice" hidden>截圖工具開啟中，關閉該分頁的截圖工具後才能匯入截圖</div>
+            </div>
+            <p class="mb-1 small text-muted">匯入方式：</p>
+            <div class="d-flex flex-column gap-1 mb-3">
+              <div class="form-check">
+                <input class="form-check-input" id="import-merge" type="radio" name="import-mode" value="merge" checked>
+                <label class="form-check-label small" for="import-merge">合併：保留現有資料，內容完全相同的項目略過</label>
+              </div>
+              <div class="form-check">
+                <input class="form-check-input" id="import-replace" type="radio" name="import-mode" value="replace">
+                <label class="form-check-label small" for="import-replace">取代：勾選的種類先清空現有資料再匯入</label>
+              </div>
+            </div>
+            <button class="btn btn-sm btn-primary js-import-confirm" type="button"><i class="fas fa-file-import me-1"></i>確定匯入</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card border-danger-subtle">
+        <h2 class="card-header help_card-title text-danger">清除資料</h2>
+        <div class="card-body">
+          <p class="small text-muted">選擇要刪除的資料：剪貼簿、測試帳密會連同已同步的其他電腦一起刪除，截圖清單只存在這台電腦。建議先匯出備份。</p>
+          <button class="btn btn-sm btn-outline-danger js-clear-open" type="button"><i class="fas fa-trash me-1"></i>清除資料…</button>
+        </div>
+      </section>
+      </div>
+    </div>
+  </div>
+  </main>
+  </div>
+
+  <!-- 剪貼簿：新增／編輯 -->
+  <div class="modal fade" id="modal-clip" tabindex="-1" aria-labelledby="modal-clip-title">
+    <div class="modal-dialog modal-dialog-centered">
+      <form class="modal-content js-clip-form" novalidate>
+        <div class="modal-header py-2">
+          <h2 class="modal-title fs-6" id="modal-clip-title">編輯項目</h2>
+          <button class="btn-close btn-sm" type="button" data-bs-dismiss="modal" aria-label="關閉"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" name="id">
+          <div class="mb-3">
+            <label class="form-label" for="clip-content">複製文字 *</label>
+            <textarea class="form-control" id="clip-content" name="content" rows="3" maxlength="7000" required></textarea>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="clip-title">標題 <span class="text-muted small">(選填，最多 100 字)</span></label>
+            <input class="form-control" id="clip-title" name="title" type="text" maxlength="100">
+          </div>
+          <div>
+            <label class="form-label" for="clip-group">群組 <span class="text-muted small">(空白為一般，最多 30 字)</span></label>
+            <input class="form-control" id="clip-group" name="group" type="text" maxlength="30" list="clip-group-list">
+            <datalist id="clip-group-list"></datalist>
+          </div>
+          <div class="alert alert-danger py-2 small mt-3 mb-0 js-form-error" hidden></div>
+        </div>
+        <div class="modal-footer py-2">
+          <button class="btn btn-sm btn-primary" type="submit"><i class="fas fa-save me-1"></i>儲存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 剪貼簿：群組改名／刪除 -->
+  <div class="modal fade" id="modal-clip-group" tabindex="-1" aria-labelledby="modal-clip-group-title">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <form class="modal-content js-clip-group-form" novalidate>
+        <div class="modal-header py-2">
+          <h2 class="modal-title fs-6" id="modal-clip-group-title">編輯群組</h2>
+          <button class="btn-close btn-sm" type="button" data-bs-dismiss="modal" aria-label="關閉"></button>
+        </div>
+        <div class="modal-body">
+          <label class="form-label small" for="clip-group-name">群組名稱</label>
+          <input class="form-control form-control-sm mb-2" id="clip-group-name" name="name" type="text" maxlength="30">
+          <button class="btn btn-sm btn-primary w-100" type="submit">儲存名稱</button>
+          <hr>
+          <div class="form-check mb-2">
+            <input class="form-check-input" id="clip-group-del-data" type="checkbox">
+            <label class="form-check-label small" for="clip-group-del-data">同時刪除群組內所有項目（不勾選則移到「一般」）</label>
+          </div>
+          <button class="btn btn-sm btn-outline-danger w-100 js-clip-group-delete" type="button">刪除群組</button>
+          <div class="alert alert-danger py-2 small mt-3 mb-0 js-form-error" hidden></div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 測試帳密：新增／編輯 -->
+  <div class="modal fade" id="modal-pm" tabindex="-1" aria-labelledby="modal-pm-title">
+    <div class="modal-dialog modal-dialog-centered">
+      <form class="modal-content js-pm-form" novalidate>
+        <div class="modal-header py-2">
+          <h2 class="modal-title fs-6" id="modal-pm-title">編輯帳密</h2>
+          <button class="btn-close btn-sm" type="button" data-bs-dismiss="modal" aria-label="關閉"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" name="id">
+          <div class="mb-3">
+            <label class="form-label" for="pm-site">網站 *</label>
+            <input class="form-control" id="pm-site" name="site" type="text" list="pm-site-list" placeholder="abc.worklohas.dev" required>
+            <datalist id="pm-site-list"></datalist>
+            <div class="form-text">worklohas.com／worklohas.dev 網域；後台登入頁在網址後加上 /admin</div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="pm-account">帳號 *</label>
+            <input class="form-control" id="pm-account" name="account" type="text" autocomplete="off" required>
+          </div>
+          <div>
+            <label class="form-label" for="pm-password">密碼 *</label>
+            <input class="form-control" id="pm-password" name="password" type="text" autocomplete="off" required>
+          </div>
+          <div class="alert alert-danger py-2 small mt-3 mb-0 js-form-error" hidden></div>
+        </div>
+        <div class="modal-footer py-2">
+          <button class="btn btn-sm btn-primary" type="submit"><i class="fas fa-save me-1"></i>儲存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 匯出：勾選要備份的內容 -->
+  <div class="modal fade" id="modal-export" tabindex="-1" aria-labelledby="modal-export-title">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content">
+        <div class="modal-header py-2">
+          <h2 class="modal-title fs-6" id="modal-export-title">匯出 JSON</h2>
+          <button class="btn-close btn-sm" type="button" data-bs-dismiss="modal" aria-label="關閉"></button>
+        </div>
+        <div class="modal-body">
+          <p class="small text-muted mb-2">勾選要匯出的內容：</p>
+          <div class="form-check">
+            <input class="form-check-input js-export-target" id="export-clipboard" type="checkbox" value="clipboard" checked>
+            <label class="form-check-label" for="export-clipboard">剪貼簿 <span class="small text-muted js-export-count" data-target="clipboard"></span></label>
+          </div>
+          <div class="form-check">
+            <input class="form-check-input js-export-target" id="export-passwords" type="checkbox" value="passwords" checked>
+            <label class="form-check-label" for="export-passwords">測試帳密 <span class="small text-muted js-export-count" data-target="passwords"></span></label>
+          </div>
+          <div class="form-check">
+            <input class="form-check-input js-export-target" id="export-screenshots" type="checkbox" value="screenshots" checked>
+            <label class="form-check-label" for="export-screenshots">截圖清單 <span class="small text-muted js-export-count" data-target="screenshots"></span> <span class="small text-danger js-export-size"></span></label>
+          </div>
+        </div>
+        <div class="modal-footer py-2">
+          <button class="btn btn-sm btn-light" type="button" data-bs-dismiss="modal">取消</button>
+          <button class="btn btn-sm btn-primary js-export-confirm" type="button"><i class="fas fa-download me-1"></i>匯出</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 清除資料：勾選要刪除的內容，確定後再提示一次 -->
+  <div class="modal fade" id="modal-clear" tabindex="-1" aria-labelledby="modal-clear-title">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content">
+        <div class="modal-header py-2">
+          <h2 class="modal-title fs-6 text-danger" id="modal-clear-title">清除資料</h2>
+          <button class="btn-close btn-sm" type="button" data-bs-dismiss="modal" aria-label="關閉"></button>
+        </div>
+        <div class="modal-body">
+          <p class="small text-muted mb-2">勾選要刪除的內容：</p>
+          <div class="form-check">
+            <input class="form-check-input js-clear-target" id="clear-clipboard" type="checkbox" value="clipboard" checked>
+            <label class="form-check-label" for="clear-clipboard">剪貼簿 <span class="small text-muted js-clear-count" data-target="clipboard"></span></label>
+          </div>
+          <div class="form-check">
+            <input class="form-check-input js-clear-target" id="clear-passwords" type="checkbox" value="passwords" checked>
+            <label class="form-check-label" for="clear-passwords">測試帳密 <span class="small text-muted js-clear-count" data-target="passwords"></span></label>
+          </div>
+          <div class="form-check">
+            <input class="form-check-input js-clear-target" id="clear-screenshots" type="checkbox" value="screenshots" checked>
+            <label class="form-check-label" for="clear-screenshots">截圖清單 <span class="small text-muted js-clear-count" data-target="screenshots"></span></label>
+            <div class="form-text js-clear-shot-notice" hidden>截圖工具開啟中，請在該分頁移除截圖</div>
+          </div>
+        </div>
+        <div class="modal-footer py-2">
+          <button class="btn btn-sm btn-light" type="button" data-bs-dismiss="modal">取消</button>
+          <button class="btn btn-sm btn-danger js-clear-confirm" type="button"><i class="fas fa-trash me-1"></i>刪除</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 截圖清單：簡易畫廊（只能瀏覽，←→ 切換） -->
+  <div class="modal fade options_gallery" id="modal-gallery" tabindex="-1" aria-labelledby="modal-gallery-title">
+    <div class="modal-dialog modal-fullscreen">
+      <div class="modal-content">
+        <div class="modal-header options_gallery-head">
+          <h2 class="modal-title fs-6" id="modal-gallery-title"><span class="js-gallery-index"></span><a class="options_gallery-url js-gallery-url" href="#" target="_blank" rel="noopener noreferrer"></a></h2>
+          <button class="btn-close btn-close-white" type="button" data-bs-dismiss="modal" aria-label="關閉"></button>
+        </div>
+        <div class="modal-body options_gallery-body js-gallery-body"></div>
+        <button class="options_gallery-nav is_prev js-gallery-prev" type="button" aria-label="上一張"><i class="fas fa-chevron-left"></i></button>
+        <button class="options_gallery-nav is_next js-gallery-next" type="button" aria-label="下一張"><i class="fas fa-chevron-right"></i></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container position-fixed bottom-0 end-0 p-3">
+    <div class="toast align-items-center text-bg-success border-0 js-toast" role="status" aria-live="polite" aria-atomic="true">
+      <div class="toast-body js-toast-text"></div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,148 @@
+body { background: #e2e8f0; color: #334155; }
+
+/* ── Layout ───────────────────────────────────────────── */
+.help_container { max-width: 1040px; }
+
+/* ── Header（與 popup 相同大小）─────────────────────────── */
+.options_header { display: flex; flex-shrink: 0; align-items: center; gap: 8px; padding: 8px 14px; background: #1e293b; }
+.options_header-toggle { display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; margin-right: 4px; padding: 0; border: 0; border-radius: 6px; background: none; color: #94a3b8; }
+.options_header-toggle:hover { background: #334155; color: #f1f5f9; }
+.options_header-icon { color: #38bdf8; font-size: 16px; }
+.options_header-title { margin: 0; color: #f1f5f9; font-size: 16px; font-weight: 700; letter-spacing: .04em; }
+
+/* ── Card ─────────────────────────────────────────────── */
+.help_card-title { padding: 12px 16px; color: #1e293b; font-size: 18px; font-weight: 700; }
+/* 功能卡片內的分組（一般、工具、其他）之間用線隔開 */
+.help_group + .help_group { padding-top: 16px; border-top: 1px solid #e2e8f0; }
+/* 資料存在哪裡：儲存位置標題與說明 */
+.help_storage-title { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; color: #1e293b; font-size: 15px; font-weight: 700; }
+.help_storage-desc { margin-bottom: 12px; color: #64748b; font-size: 14px; }
+
+/* ── Feature ──────────────────────────────────────────── */
+.help_feature { display: flex; gap: 12px; height: 100%; }
+.help_feature-icon { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 40px; height: 40px; background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; color: #64748b; font-size: 18px; }
+.help_feature-icon > img { width: 22px; height: 22px; }
+.help_feature-title { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 4px; color: #1e293b; font-size: 15px; font-weight: 700; }
+/* 標籤：同步（藍，預設）、本地（琥珀）、任意網站（綠） */
+.help_feature-badge { padding: 1px 8px; background: #e0f2fe; border-radius: 999px; color: #0369a1; font-size: 12px; font-weight: 500; }
+.help_feature-badge.is_local { background: #fef3c7; color: #b45309; }
+.help_feature-badge.is_anysite { background: #dcfce7; color: #15803d; }
+.help_feature-desc { margin-bottom: 0; color: #64748b; font-size: 14px; }
+
+/* ── 左側欄（貼齊畫面左側，可收合）＋置中的內容 ─────────── */
+/* 整頁固定高度，側欄與內容各自捲動 */
+html, body { height: 100%; }
+body { display: flex; flex-direction: column; }
+.options_layout { display: flex; flex: 1; min-height: 0; }
+.options_sidebar { flex-shrink: 0; width: 200px; padding: 16px 10px; overflow: hidden auto; background: #f1f5f9; border-right: 1px solid #cbd5e1; }
+.options_layout.is_ready .options_sidebar { transition: width .2s; }
+.options_main { flex: 1; min-width: 0; padding: 24px 0; overflow-y: auto; }
+.options_tabs { gap: 2px; }
+.options_tabs-group { margin: 12px 12px 4px; overflow: hidden; color: #94a3b8; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.options_tabs-group:first-child { margin-top: 0; }
+.options_tabs .nav-link { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 8px; color: #475569; font-size: 14px; text-align: left; white-space: nowrap; }
+.options_tabs .nav-link:hover { background: #cbd5e1; color: #1e293b; }
+.options_tabs .nav-link.active { background: #1e293b; color: #f1f5f9; }
+/* 收合：只留圖示，群組標題改成分隔線 */
+.options_layout.is_collapsed .options_sidebar { width: 58px; padding-right: 8px; padding-left: 8px; }
+.options_layout.is_collapsed .options_tabs-text { display: none; }
+.options_layout.is_collapsed .options_tabs-group { height: 1px; margin: 10px 4px; background: #cbd5e1; font-size: 0; }
+.options_layout.is_collapsed .options_tabs-group:first-child { display: none; }
+.options_layout.is_collapsed .options_tabs .nav-link { justify-content: center; padding-right: 0; padding-left: 0; }
+
+/* ── 工具列、群組分頁 ─────────────────────────────────── */
+.options_toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
+.options_search { width: 240px; }
+.options_search-group { width: 340px; }
+.options_search-group .form-select { flex: 0 0 110px; }
+.options_group-tabs { display: flex; flex-wrap: wrap; gap: 2px; margin-bottom: 16px; border-bottom: 1px solid #cbd5e1; }
+.options_group-item { display: flex; align-items: center; margin-bottom: -1px; border-bottom: 2px solid transparent; }
+.options_group-item.is_active { border-bottom-color: #1e293b; }
+.options_group-tab { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border: 0; background: none; color: #64748b; font-size: 14px; }
+.options_group-tab:hover { color: #1e293b; }
+.options_group-item.is_active .options_group-tab { color: #1e293b; font-weight: 700; }
+.options_group-count { min-width: 20px; padding: 0 6px; border-radius: 999px; background: #e2e8f0; color: #64748b; font-size: 11px; font-weight: 500; text-align: center; }
+.options_group-item.is_active .options_group-count { background: #1e293b; color: #f1f5f9; }
+
+/* ── 資料表 ───────────────────────────────────────────── */
+.options_card { overflow: hidden; border: 0; border-radius: 12px; box-shadow: 0 1px 3px rgba(15, 23, 42, .08), 0 1px 2px rgba(15, 23, 42, .04); }
+.options_table { --bs-table-hover-bg: #f8fafc; margin-bottom: 0; font-size: 14px; }
+.options_table thead th { padding: 10px 16px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; color: #64748b; font-size: 12px; font-weight: 600; letter-spacing: .03em; white-space: nowrap; }
+.options_table tbody td { padding: 10px 16px; border-color: #f1f5f9; color: #1e293b; }
+.options_table tbody tr:last-child td { border-bottom: 0; }
+.options_sort { display: inline-flex; align-items: center; gap: 6px; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; }
+.options_sort:hover { color: #1e293b; }
+.options_sort-icon { color: #cbd5e1; font-size: 11px; }
+.options_sort.is_active, .options_sort.is_active .options_sort-icon { color: #1e293b; }
+.options_col-drag { width: 40px; padding-right: 0 !important; }
+.options_col-group { width: 120px; }
+.options_col-title { width: 200px; }
+.options_col-time { width: 140px; }
+.options_col-actions { width: 96px; }
+/* 單一群組分頁時不需要群組欄 */
+.options_table.is_single-group .options_col-group { display: none; }
+.options_cell-text { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; white-space: pre-wrap; word-break: break-all; }
+.options_cell-muted { color: #cbd5e1; }
+.options_group-badge { display: inline-block; max-width: 100%; padding: 2px 8px; overflow: hidden; border-radius: 999px; background: #e0f2fe; color: #0369a1; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle; }
+.options_group-badge.is_general { background: #f1f5f9; color: #64748b; }
+.options_inline { display: flex; align-items: center; gap: 4px; }
+.options_pwd { font-family: Consolas, monospace; letter-spacing: .02em; }
+.options_time { color: #64748b; font-size: 13px; white-space: nowrap; }
+.options_empty { margin: 0; padding: 32px 16px; color: #94a3b8; font-size: 14px; text-align: center; }
+
+/* ── 小圖示按鈕（操作、複製、顯示密碼）──────────────────── */
+.options_icon-btn { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 6px; background: none; color: #94a3b8; font-size: 13px; transition: background .15s, color .15s; }
+.options_icon-btn:hover { background: #e2e8f0; color: #1e293b; }
+.options_icon-btn.is_danger:hover { background: #fee2e2; color: #dc2626; }
+.options_icon-btn.is_small { width: 24px; height: 24px; font-size: 12px; }
+.options_actions { display: flex; gap: 4px; }
+
+/* ── 拖曳排序 ─────────────────────────────────────────── */
+.options_drag { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 28px; color: #cbd5e1; cursor: grab; }
+.options_drag:hover { color: #64748b; }
+.options_table tr.is_dragging { opacity: .4; }
+.options_table tr.is_drop-before td { box-shadow: inset 0 2px 0 #3b82f6; }
+.options_table tr.is_drop-after td { box-shadow: inset 0 -2px 0 #3b82f6; }
+
+/* ── 每頁大標題 ───────────────────────────────────────── */
+.options_title { margin-bottom: 20px; }
+.options_title-text { margin: 0; color: #1e293b; font-size: 24px; font-weight: 700; }
+.options_title-desc { margin: 4px 0 0; color: #64748b; font-size: 14px; }
+
+/* ── 截圖清單 ─────────────────────────────────────────── */
+.options_shot-tabs { display: inline-flex; padding: 3px; border-radius: 8px; background: #cbd5e1; }
+.options_shot-tab { display: inline-flex; align-items: center; gap: 6px; padding: 4px 14px; border: 0; border-radius: 6px; background: none; color: #475569; font-size: 14px; }
+.options_shot-tab.is_active { background: #fff; box-shadow: 0 1px 2px rgba(15, 23, 42, .1); color: #1e293b; font-weight: 700; }
+.options_shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+.options_shots.is_single { grid-template-columns: 1fr; }
+.options_shot { display: flex; flex-direction: column; margin: 0; overflow: hidden; border-radius: 12px; background: #fff; box-shadow: 0 1px 3px rgba(15, 23, 42, .08), 0 1px 2px rgba(15, 23, 42, .04); }
+.options_shot-head { display: flex; align-items: center; gap: 6px; padding: 8px 10px; border-bottom: 1px solid #f1f5f9; }
+.options_shot-index { flex-shrink: 0; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: #1e293b; color: #fff; font-size: 12px; font-weight: 700; line-height: 22px; text-align: center; }
+.options_shot-url { flex: 1; min-width: 0; overflow: hidden; color: #475569; font-size: 13px; text-decoration: none; text-overflow: ellipsis; white-space: nowrap; }
+.options_shot-url:hover { color: #0d6efd; text-decoration: underline; }
+.options_shot-frame { position: relative; overflow: hidden; aspect-ratio: 1; background: #f8fafc; }
+.options_shots.is_single .options_shot-frame { aspect-ratio: 16 / 9; }
+.options_shot-image { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; cursor: zoom-in; }
+/* 按鈕外圍的保護區（工具列本身不是圖片）：貼齊右下角，上、左多留 16px，按偏了也不會打開畫廊 */
+.options_shot-tools { position: absolute; right: 0; bottom: 0; display: flex; gap: 4px; padding: 16px 8px 8px 16px; opacity: 0; cursor: default; transition: opacity .15s; }
+.options_shot:hover .options_shot-tools, .options_shot-tools:focus-within { opacity: 1; }
+.options_shot-tool { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 8px; background: rgba(15, 23, 42, .75); color: #fff; font-size: 13px; }
+.options_shot-tool:hover { background: #1e293b; color: #fff; }
+.options_icon-btn:disabled { opacity: .35; pointer-events: none; }
+/* 刪除鈕：平常只有紅色圖示，滑過才出現半透明淡紅底 */
+.options_shot-delete { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 6px; background: none; color: #dc2626; font-size: 12px; transition: background .15s; }
+.options_shot-delete:hover { background: rgba(225, 29, 46, .2); color: #b91c1c; }
+.options_shot-delete:disabled { opacity: .35; pointer-events: none; }
+
+/* ── 簡易畫廊 ─────────────────────────────────────────── */
+.options_gallery .modal-content { background: rgba(15, 23, 42, .96); color: #f1f5f9; }
+.options_gallery-head { border-bottom-color: #334155; }
+.options_gallery-head .modal-title { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.options_gallery-url { overflow: hidden; color: #94a3b8; font-weight: 400; text-overflow: ellipsis; white-space: nowrap; }
+.options_gallery-url:hover { color: #f1f5f9; }
+.options_gallery-body { display: flex; align-items: flex-start; justify-content: center; padding: 24px 72px; overflow: auto; }
+.options_gallery-image { max-width: 100%; height: auto; box-shadow: 0 8px 30px rgba(0, 0, 0, .4); }
+.options_gallery-nav { position: absolute; top: 50%; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .12); color: #f1f5f9; transform: translateY(-50%); }
+.options_gallery-nav:hover { background: rgba(255, 255, 255, .25); }
+.options_gallery-nav.is_prev { left: 16px; }
+.options_gallery-nav.is_next { right: 16px; }
