@@ -6,7 +6,7 @@ $root = Resolve-Path "$dev\.."
 node "$dev\merge-manifest.js" prod
 Write-Host "🚀 已切換為正式模式"
 
-$version = (Get-Content "$root\manifest.json" -Raw | ConvertFrom-Json).version
+$version = (Get-Content "$root\manifest.json" -Raw -Encoding UTF8 | ConvertFrom-Json).version
 $output  = "$root\dist\worklohas-extension-v$version.zip"
 New-Item -ItemType Directory -Force "$root\dist" | Out-Null
 
