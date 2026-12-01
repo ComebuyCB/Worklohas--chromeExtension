@@ -1,7 +1,17 @@
 body { padding: 12px; min-width: 280px; font-family: Arial, sans-serif; background: #f8f9fa; }
 .toast-container-fixed { position: fixed; top: 10px; right: 10px; z-index: 1000; }
 
-.site-group-label { font-size: 0.7rem; }
+/* 群組：標題列可點擊收合，標題右側延伸一條分隔線 */
+.site-group { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; }
+.site-group-header { display: flex; align-items: center; gap: 6px; width: 100%; padding: 2px 0; border: 0; background: none; color: #6c757d; font-size: 0.75rem; cursor: pointer; }
+.site-group-header::after { content: ''; flex: 1; height: 1px; background: #dee2e6; }
+.site-group-header:hover { color: #212529; }
+.site-group-arrow { display: inline-block; width: 10px; font-size: 0.65rem; transition: transform .15s; }
+.site-group-label { font-weight: 700; }
+.site-group-count { padding: 0 6px; border-radius: 8px; background: #e9ecef; font-size: 0.65rem; }
+.site-group-body { display: flex; flex-direction: column; gap: 4px; }
+.site-group.is_collapsed .site-group-arrow { transform: rotate(-90deg); }
+.site-group.is_collapsed .site-group-body { display: none; }
 .site-item { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid #dee2e6; border-radius: 4px; background: #fff; }
 .site-item--img { width: 20px; height: 20px; flex-shrink: 0; }
 .site-item--info { flex: 1; min-width: 0; overflow: hidden; }

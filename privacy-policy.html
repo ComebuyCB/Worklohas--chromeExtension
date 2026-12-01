@@ -17,7 +17,7 @@
 </head>
 <body>
   <h1>隱私權政策</h1>
-  <p>最後更新：2026 年 11 月 10 日</p>
+  <p>最後更新：2026 年 12 月 1 日</p>
   <p>本擴充功能（Worklohas 的擴充功能）提供多項獨立功能，其中<strong>剪貼簿</strong>與<strong>帳密管理</strong>功能需透過 Google OAuth 登入，且僅對 <strong>@worklohas.com</strong> 網域的 Google 帳號生效；非 Worklohas 團隊成員即使安裝本擴充功能，也無法通過身份驗證使用這兩項功能。</p>
   <p>其餘功能——NUEIP 快速打卡、Worklohas Portal 介面樣式、截圖標註工具——不需要 Google 登入，任何安裝本擴充功能的使用者皆可直接使用。</p>
 
@@ -45,7 +45,13 @@
   </ul>
   <p>截圖可能包含該網頁上顯示的任何內容，請使用者自行留意截取範圍。上述資料<strong>僅儲存於使用者瀏覽器本機（chrome.storage.local）</strong>，不會上傳至任何伺服器；只有在使用者按下「複製」或「下載」時，圖片才會放入使用者的剪貼簿或存成檔案。</p>
 
-  <h3>6. 本機偏好設定</h3>
+  <h3>6. LINE Today 文章與留言（today.line.me）</h3>
+  <p>於 <strong>today.line.me</strong> 頁面，向 LINE Today 網站讀取文章的公開留言、按讚數等資料，用於快速載入留言與批次匯出。使用者按下匯出時，資料存成 JSON／Markdown 檔案下載到使用者電腦；這些資料只在使用者瀏覽器與 LINE Today 網站之間傳輸，不會傳送至 Google 或任何其他第三方。</p>
+
+  <h3>7. 591 房屋網物件列表（591.com.tw）</h3>
+  <p>於 <strong>rent.591.com.tw</strong>、<strong>sale.591.com.tw</strong> 列表頁，讀取頁面上已載入的物件資料並改以表格顯示，不另外向其他網站傳送資料，也不會儲存。</p>
+
+  <h3>8. 本機偏好設定</h3>
   <p>各網站功能開關、自動補卡時間偏好、帳密管理面板位置與收合狀態、截圖工具的畫筆顏色與工具列／截圖清單的位置及寬度、Google 試算表 ID 快取等介面設定，僅儲存於使用者瀏覽器的本機儲存空間（chrome.storage.local），不會離開使用者裝置。</p>
 
   <h2>資料用途</h2>
@@ -54,6 +60,7 @@
     <li>讀寫使用者個人 Google Sheets 中的剪貼簿資料</li>
     <li>儲存與自動填入使用者於 worklohas.com / worklohas.dev 網域的帳號密碼</li>
     <li>讀取 NUEIP 出勤資料以提供自動補卡功能</li>
+    <li>讀取 LINE Today 公開留言以提供快速載入與匯出功能，讀取 591 物件列表以表格顯示</li>
     <li>擷取使用者指定的網頁畫面並提供標註、複製、下載功能</li>
     <li>記住使用者的介面偏好設定，改善使用體驗</li>
   </ul>
@@ -86,6 +93,7 @@
     <li><strong>host permissions</strong>
       <ul>
         <li>nueip.com、worklohas.com、worklohas.dev：在對應網站注入打卡、帳密管理、介面樣式功能</li>
+        <li>today.line.me、591.com.tw：在對應網站注入留言快速載入、批次匯出、列表表格化功能</li>
         <li>Google APIs：讀寫使用者自己的 Google 試算表</li>
         <li>所有網站（&lt;all_urls&gt;）：僅供截圖工具使用——讓使用者在任意網頁開啟工具、在同一分頁換頁後保留工具並繼續截圖。未開啟截圖工具時，本擴充功能不會在這些網站注入任何程式或讀取其內容</li>
       </ul>

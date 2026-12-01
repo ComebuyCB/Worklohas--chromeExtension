@@ -14,7 +14,7 @@
  *
  * info.title:       toggleInject 顯示的功能名稱
  * info.description: toggleInject 顯示的說明文字
- * info.group:       toggleInject 分組標籤，無值時不分組
+ * info.group:       toggleInject 分組標籤（一般、其他），同組歸在一起並可收合；無值時不分組，排在最前面
  * info.quickLink:   toggleInject 顯示的連結，無值時不顯示連結
  * info.favicon:     toggleInject 顯示的圖示，無值時 fallback 抓 primaryHost 的 favicon.ico
  *
@@ -31,7 +31,7 @@ const inject_sites = {
     "info": {
       "title": "NUEIP 快速打卡",
       "description": "NUEIP 快速打卡功能",
-      "group": "",
+      "group": "一般",
       "favicon": "https://cloud.nueip.com/favicon.ico",
       "quickLink": "https://cloud.nueip.com/attendance_record"
     },
@@ -64,7 +64,7 @@ const inject_sites = {
     "info": {
       "title": "Worklohas Portal",
       "description": "Zoho 詳細視窗化樣式",
-      "group": "",
+      "group": "一般",
       "favicon": "https://static.zohocdn.com/projects/images/faviconIndication_0d933_.ico",
       "quickLink": "https://projects.worklohas.com/portal/worklohas"
     },
@@ -90,7 +90,7 @@ const inject_sites = {
     "info": {
       "title": "Worklohas 測試站",
       "description": "帳密管理 (worklohas.com / worklohas.dev)",
-      "group": ""
+      "group": "一般"
     },
     "paths": [
       {
@@ -105,6 +105,51 @@ const inject_sites = {
         "inject": {
           "css": ["src/inject/worklohas.com/index.css"],
           "js": ["src/inject/worklohas.com/index.js"]
+        }
+      }
+    ]
+  },
+  "line-today": {
+    "info": {
+      "title": "LINE Today 留言快速載入",
+      "description": "文章頁留言快速載入，繞過原生每次 5 則的捲動限制，並可切換 最新/熱門；左側面板可批次讀取文章、留言並匯出 JSON / Markdown",
+      "group": "其他",
+      "quickLink": "https://today.line.me/tw/v3/tab"
+    },
+    "paths": [
+      {
+        // 全站注入：article.js 自行依 DOM 判斷是否為文章頁；index.js 批次面板於所有頁面顯示
+        "url": "today.line.me",
+        "features": ["spa"],
+        "inject": {
+          "css": ["src/inject/today.line.me/tw/v3/all.css"],
+          "js": ["src/inject/today.line.me/tw/v3/article.js", "src/inject/today.line.me/tw/v3/index.js"]
+        }
+      }
+    ]
+  },
+  "house-591": {
+    "info": {
+      "title": "591 房屋網",
+      "description": "591 租屋網 / 買屋網表格化",
+      "group": "其他",
+      "quickLink": "https://rent.591.com.tw/list"
+    },
+    "paths": [
+      {
+        "url": "rent.591.com.tw/list",
+        "features": ["spa", "jquery"],
+        "inject": {
+          "css": ["src/inject/591.com.tw/list.css"],
+          "js": ["src/inject/591.com.tw/list.js", "src/inject/591.com.tw/rent.js"]
+        }
+      },
+      {
+        "url": "sale.591.com.tw/",
+        "features": ["spa", "jquery"],
+        "inject": {
+          "css": ["src/inject/591.com.tw/list.css"],
+          "js": ["src/inject/591.com.tw/list.js", "src/inject/591.com.tw/sale.js"]
         }
       }
     ]
