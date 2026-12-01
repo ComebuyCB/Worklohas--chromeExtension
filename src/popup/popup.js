@@ -33,14 +33,14 @@ $(function () {
   $('#label-clipboard').on('click', e => e.stopPropagation());
 
   // 初始化：檢查登入狀態
-  send('checkAuth').then(res => {
+  send('auth_check').then(res => {
     setAuthUI(res?.data?.authed === true);
   });
 
   // 登入
   $('#btn-login').on('click', async function () {
     $(this).prop('disabled', true).html('<i class="fab fa-google me-2"></i>登入中…');
-    const res = await send('login');
+    const res = await send('auth_login');
     $(this).prop('disabled', false).html('<i class="fab fa-google me-2"></i>登入 Google');
     if (res?.data?.status === 'success') {
       setAuthUI(true);
@@ -54,7 +54,7 @@ $(function () {
   $('#btn-logout').on('click', async function () {
     if (!confirm('確定要登出？')) return;
     $(this).prop('disabled', true);
-    await send('logout');
+    await send('auth_logout');
     $(this).prop('disabled', false);
     setAuthUI(false);
     reloadClipboard();

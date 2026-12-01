@@ -362,7 +362,7 @@
 		// 告訴 background.js 換頁後不用再接回；擴充功能剛重新載入時會丟錯，不影響關閉
 		async _notifyClosed() {
 			try {
-				await chrome.runtime.sendMessage({ from: 'screenshot.js', to: 'background.js', type: 'screenshotClosed', data: {} })
+				await chrome.runtime.sendMessage({ from: 'screenshot.js', to: 'background.js', type: 'screenshot_closed', data: {} })
 			} catch (error) {
 				log('無法通知背景程式', error)
 			}
@@ -1005,7 +1005,7 @@
 			try {
 				await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
 				// 先用偵錯介面一次截完（和 F12「Capture full size screenshot」相同），失敗時改為捲動拼接
-				const response = await chrome.runtime.sendMessage({ from: 'screenshot.js', to: 'background.js', type: 'captureFullPage', data: {} })
+				const response = await chrome.runtime.sendMessage({ from: 'screenshot.js', to: 'background.js', type: 'screenshot_captureFullPage', data: {} })
 				result = response?.data
 				if (result?.dataUrl) {
 					log('整頁截圖（偵錯介面）', { 耗時: `${Date.now() - startedAt}ms` })
@@ -1505,7 +1505,7 @@
 		}
 
 		async _requestCapture() {
-			const response = await chrome.runtime.sendMessage({ from: 'screenshot.js', to: 'background.js', type: 'captureScreen', data: {} })
+			const response = await chrome.runtime.sendMessage({ from: 'screenshot.js', to: 'background.js', type: 'screenshot_capture', data: {} })
 			if (response?.data?.error) log('截圖請求失敗', response.data.error)
 			return response?.data?.dataUrl || null
 		}

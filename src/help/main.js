@@ -16,7 +16,7 @@ function getFaviconUrl(siteKey) {
 
 // 由 background.js 代抓並轉成 base64；失敗時保留原本的地球圖示
 async function loadSiteIcon($icon) {
-  const res = await send('getFavicon', { url: getFaviconUrl($icon.data('siteKey')) });
+  const res = await send('favicon_get', { url: getFaviconUrl($icon.data('siteKey')) });
   if (!res?.data?.dataUrl) return;
   $icon.replaceWith(`<img src="${res.data.dataUrl}" alt="">`);
 }

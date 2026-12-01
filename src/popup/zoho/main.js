@@ -50,7 +50,7 @@ class ZohoPanel {
     this.$msg.text('');
 
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-    const response = await chrome.runtime.sendMessage({ from: FROM, to: TO, type: 'openScreenshotEditor', data: { tabId: tab.id } });
+    const response = await chrome.runtime.sendMessage({ from: FROM, to: TO, type: 'screenshot_open', data: { tabId: tab.id } });
 
     if (response?.data?.status === 'success') {
       // 此頁在 popup 的 iframe 內，要關閉的是外層 popup

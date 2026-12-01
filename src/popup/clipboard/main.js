@@ -191,7 +191,7 @@ async function saveDragOrder($ul) {
     const item = allItems.find(i => i.row === row);
     if (item) item.order = idx;
   });
-  await send('reorder', { orders });
+  await send('clip_reorder', { orders });
 }
 
 // ── 載入清單 ──────────────────────────────────────────────
@@ -204,7 +204,7 @@ async function loadList() {
   $('#group-tabs').empty();
   $('#loading-area').show();
 
-  const res = await send('list');
+  const res = await send('clip_list');
   $('#loading-area').hide();
 
   if (!res || res.data?.status === 'error') {
@@ -239,7 +239,7 @@ $(function () {
 
     $(this).prop('disabled', true).text('儲存中…');
 
-    const type = row ? 'update' : 'add';
+    const type = row ? 'clip_update' : 'clip_add';
     const data = row
       ? { row: parseInt(row), title, content, group, order }
       : { title, content, group, order: allItems.filter(i => i.group === group).length };
@@ -260,7 +260,7 @@ $(function () {
     if (!confirm('確定刪除這個項目？')) return;
     const row = parseInt($('#edit-row').val());
     $(this).prop('disabled', true);
-    const res = await send('delete', { row });
+    const res = await send('clip_delete', { row });
     $(this).prop('disabled', false);
     if (res?.data?.status === 'success') {
       showMain();
@@ -275,7 +275,7 @@ $(function () {
     const newName = $('#edit-group-name').val().trim();
     if (!newName || newName === oldName) return;
     $(this).prop('disabled', true);
-    const res = await send('renameGroup', { oldName, newName });
+    const res = await send('clip_renameGroup', { oldName, newName });
     $(this).prop('disabled', false);
     if (res?.data?.status === 'success') {
       bootstrap.Modal.getInstance('#modal-edit-group').hide();
@@ -291,7 +291,7 @@ $(function () {
     const groupName  = $('#edit-group-original').val();
     bootstrap.Modal.getInstance('#modal-edit-group').hide();
     $(this).prop('disabled', true);
-    const res = await send('deleteGroup', { groupName, deleteData });
+    const res = await send('clip_deleteGroup', { groupName, deleteData });
     $(this).prop('disabled', false);
     if (res?.data?.status === 'success') {
       if (activeGroup === groupName) activeGroup = '';

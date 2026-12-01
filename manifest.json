@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "version": "1.1130.1",
-  "description": "快速打卡 | 複製內文 | 改變網站樣式 | 測試站帳密儲存與填入",
+  "description": "快速打卡 | 改變Zoho樣式 | 測試站帳密儲存與填入 | 複製內文 | 截圖工具",
   "action": {
     "default_popup": "src/popup/popup.html",
     "default_icon": {
