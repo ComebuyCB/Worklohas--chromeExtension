@@ -1,7 +1,8 @@
 html, body { margin: 0; padding: 0; overflow: hidden; }
 body { display: flex; flex-direction: column; width: 400px; height: 500px; background: #e2e8f0; }
-/* 顯示中的欄有兩個以上時，加寬成兩欄 */
-body:has(.iframe-col:not([hidden]) ~ .iframe-col:not([hidden])) { width: 800px; }
+/* 左右兩欄都有顯示中的區塊時，加寬成兩欄
+   :has() 裡面不能再放 :has()，所以直接以各區塊的 id 判斷：左欄剪貼簿 + 右欄任一區塊 */
+body:has(#clipboard-wrap:not([hidden])):has(:is(#screenshot-wrap, #toggle-wrap):not([hidden])) { width: 800px; }
 
 
 /* ── Header ───────────────────────────────────────────── */
@@ -20,7 +21,13 @@ body:has(.iframe-col:not([hidden]) ~ .iframe-col:not([hidden])) { width: 800px; 
 .iframe-row { display: flex; flex: 1; min-height: 0; gap: 1px; background: #cbd5e1; }
 .iframe-col { display: flex; flex: 1 1 0; flex-direction: column; min-width: 0; gap: 1px; }
 .iframe-wrap { position: relative; flex: 1; min-height: 0; background: #fff; }
-/* iframe 無法依內容撐高，截圖工具內容固定，直接給內容高度；其餘區塊分剩下的高度 */
-#zoho-wrap { flex: none; height: 92px; }
+/* 欄內沒有顯示中的區塊時，整欄隱藏 */
+.iframe-col:not(:has(> .iframe-wrap:not([hidden]))) { display: none; }
+/* iframe 無法依內容撐高：截圖工具與網站功能開關同時顯示時，截圖工具給固定的內容高度，開關分剩下的高度
+   只剩其中一個時，維持 .iframe-wrap 的 flex: 1 撐滿整欄 */
+.iframe-col:has(> #toggle-wrap:not([hidden])) > #screenshot-wrap { flex: none; height: 88px; }
 .iframe-wrap::after { content: ''; position: absolute; inset: 0; box-shadow: inset 0 1px 5px rgba(0,0,0,.06); pointer-events: none; }
 iframe { display: block; width: 100%; height: 100%; border: 0; }
+/* 全部區塊都隱藏時的提示 */
+.wl-empty-hint { display: none; flex: 1; align-items: center; justify-content: center; gap: 4px; margin: 0; padding: 24px; background: #fff; color: #64748b; font-size: 13px; text-align: center; }
+.iframe-row:not(:has(.iframe-wrap:not([hidden]))) > .wl-empty-hint { display: flex; }

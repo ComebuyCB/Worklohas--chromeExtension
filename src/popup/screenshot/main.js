@@ -1,14 +1,14 @@
-const FROM = 'popup/zoho/main.js';
+const FROM = 'popup/screenshot/main.js';
 const TO = 'background.js';
 const DRAFT_KEY = 'wl_report_draft'; // 與 screenshot.js 相同
 const COMMAND_NAME = 'open-screenshot-editor'; // 與 manifest.json 的 commands 相同
 const SHORTCUTS_URL = 'chrome://extensions/shortcuts';
 
 $(function () {
-  new ZohoPanel();
+  new ScreenshotPanel();
 });
 
-class ZohoPanel {
+class ScreenshotPanel {
   constructor() {
     this.$btnAnnotate = $('.js-btn-annotate');
     this.$msg = $('.js-msg');
@@ -57,7 +57,7 @@ class ZohoPanel {
       window.parent.close();
       return;
     }
-    console.error('[popup/zoho]', response?.data?.error);
+    console.error('[popup/screenshot]', response?.data?.error);
     this.$msg.text('此頁面無法截圖（瀏覽器內建頁或商店頁）');
     this.$btnAnnotate.prop('disabled', false);
   }

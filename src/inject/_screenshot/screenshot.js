@@ -1,4 +1,4 @@
-/*=== 截圖標註：由 popup/zoho 以 chrome.scripting 注入 isolated world，可在任何網站使用 ===*/
+/*=== 截圖標註：由 popup/screenshot 以 chrome.scripting 注入 isolated world，可在任何網站使用 ===*/
 (() => {
 	// 重複點擊時此檔會再次執行，已載入就不重複定義
 	if (window.wlScreenshot) return
@@ -8,8 +8,8 @@
 	const MIN_LINE_LENGTH = 4 // 直線短於此 px 視為誤觸
 	const SAVE_DELAY = 300 // 打字時延遲儲存的毫秒數
 	const SYNC_DELAY = 500 // 畫圖或調整藍框後，延遲更新右側欄圖片的毫秒數，避免太常重繪
-	const DOUBLE_CLICK_DELAY = 300 // 空白處中鍵連按兩下的間隔
-	const LONG_PRESS_DELAY = 300 // 按住多久算長按：右鍵一般模式進入截圖模式，截圖模式離開，放大中關閉放大；中鍵截圖模式截整頁
+	const LONG_PRESS_DELAY = 300 // 一般模式按住右鍵多久算長按，進入截圖模式
+	const DOUBLE_CLICK_DELAY = 400 // 右鍵連按兩下的間隔：截圖模式離開，放大中關閉放大
 	const LONG_PRESS_TOLERANCE = 6 // 按住右鍵時滑鼠移動超過此 px 就不算長按（可能是滑鼠手勢）
 	const SCROLL_KEYS = [' ', 'PageUp', 'PageDown', 'Home', 'End', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'] // 截圖模式不讓這些按鍵捲動網頁
 	const HELP_GAP = 8 // 操作說明和工具列的距離，要等於 CSS
@@ -74,11 +74,15 @@
 	const MIN_TEXT_HEIGHT = 30
 	const FONT_FAMILY = 'system-ui, "Microsoft JhengHei", "PingFang TC", sans-serif'
 	const STATUS_CAPTURE_FAILED = '截圖失敗，請再試一次'
-	// 草稿分開存：文字資料常常更新，圖片很大且只寫一次（popup/zoho/main.js 也讀 DRAFT_KEY）
+	// 草稿分開存：文字資料常常更新，圖片很大且只寫一次（popup/screenshot/main.js 也讀 DRAFT_KEY）
 	const DRAFT_KEY = 'wl_report_draft'
 	const IMAGE_KEY_PREFIX = 'wl_report_image_'
 	const GOTO_KEY = 'wl_report_goto' // 按「前往」時記下要顯示位置的圖，換頁接回後捲到該位置
 	const COLOR_KEY = 'wl_report_color' // 上次選的畫筆顏色；和草稿分開存，清空草稿、重新開啟後仍沿用
+	const DELAY_MIN = 1 // 延遲按鈕的秒數範圍，滾輪在 1～9 之間調整
+	const DELAY_MAX = 9
+	const DELAY_DEFAULT = 3 // 每次開啟工具的預設秒數
+	const GALLERY_SCROLLBAR_DELAY = 800 // 放大中停止捲動後，位置條的百分比顯示多久（毫秒）
 	const GOTO_EXPIRE = 60 * 1000 // 超過此毫秒數才接回就不處理（換頁失敗或使用者改去別頁）
 
 	// 網站沒有載入 icon 字型，Shadow DOM 內直接用 SVG
@@ -96,7 +100,14 @@
 	// 工具列的圖示，尺寸由 CSS 放大
 	const ICON_CROP = `<svg ${SVG_ATTRS}><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></svg>`
 	// 截圖清單的開關：方框右側一條側欄、箭頭朝右；展開、收合用同一個圖示，像開關一樣切換
-	const ICON_PANEL = `<svg ${SVG_ATTRS}><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M15 3v18M8 9l3 3-3 3"/></svg>`
+	// 編輯全畫面、整頁的圖示：高 20，寬依圖形（全畫面 20、整頁 14）；外框佔滿寬高，扣掉一半線寬，線條才不會被裁掉
+	const SVG_ATTRS_CAPTURE = 'fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"'
+	const ICON_SCREEN = `<svg viewBox="0 0 20 20" width="20" height="20" ${SVG_ATTRS_CAPTURE}><rect x=".8" y="3.8" width="18.4" height="12.4" rx="1.5"/><circle cx="5.5" cy="7.5" r="1.2"/><path d="M3.5 13.5l4-3.5 3 2.5 3-3 3.5 3.5"/></svg>` // 編輯全畫面：20×14 橫向框，裡面一張小圖
+	const ICON_PAGE = `<svg viewBox="3 0 14 20" width="14" height="20" ${SVG_ATTRS_CAPTURE}><rect x="3.8" y=".8" width="12.4" height="18.4" rx="1.5"/><circle cx="7.5" cy="4.5" r="1"/><path d="M6 9l2-2 1.5 1.5 2-2"/><circle cx="7.5" cy="12" r="1"/><path d="M6 16.5l2-2 1.5 1.5 2-2"/><path d="M13.8 3.5v4.5" stroke-width="2.2"/></svg>` // 截取整頁：14×20 直向長頁面，上下兩張小圖；右側加粗的短線是捲軸
+	const ICON_TIMER = `<svg ${SVG_ATTRS}><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M10 2h4"/></svg>` // 延遲按鈕：碼錶
+	const ICON_CLOSE = `<svg ${SVG_ATTRS}><path d="M6 6l12 12M18 6L6 18"/></svg>` // 延遲按鈕倒數中：取消
+	const ICON_CHECK = `<svg ${SVG_ATTRS}><path d="M5 12l5 5 9-10"/></svg>`
+	const ICON_PANEL =`<svg ${SVG_ATTRS}><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M15 3v18M8 9l3 3-3 3"/></svg>`
 	const ICON_COLS_1 = `<svg ${SVG_ATTRS}><rect x="4" y="4" width="16" height="16" rx="2"/></svg>`
 	const ICON_COLS_2 = `<svg ${SVG_ATTRS}><rect x="3" y="6" width="8" height="12" rx="1.5"/><rect x="13" y="6" width="8" height="12" rx="1.5"/></svg>`
 	const ICON_HELP = `<svg ${SVG_ATTRS}><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>`
@@ -166,6 +177,10 @@
 			this.isGalleryFromIdle = false // 從一般模式放大的，關閉時要回到一般模式
 			this.galleryScrollY = 0 // 放大時往下捲的距離：整頁截圖，或區塊截圖的底圖比目前畫面高（例如在 F11 全螢幕截的）
 			this.galleryScrollX = 0 // 放大時往右捲的距離：底圖比目前畫面寬時
+			this.galleryScrollbarY = null // 位置條上次顯示的捲動距離：有變動才顯示百分比
+			this.galleryScrollbarTimer = null // 停止捲動後隱藏百分比的計時器
+			this.scrollbarDrag = null // 拖曳位置條中：{ y, scroll, scale }
+			this.lastRightClick = 0 // 舞台上次右鍵單擊的時間，判斷雙擊
 			this.panelTab = 'block' // 截圖清單目前的分頁：block 區塊、page 整頁
 			this.lineWidth = LINE_WIDTH // 下一筆線條的粗細
 			this.panelWidth = PANEL_WIDTH // 右側欄寬度，拖曳左右邊界調整
@@ -185,11 +200,10 @@
 			this.drawing = null // 畫到一半的內容：{ shot, item, anchor }
 			this.adjusting = null // 調整中的直線、方框、文字：{ shot, item, part, x, y, origin, hasMoved }
 			this.editingItem = null // 輸入中的文字框
+			this.screenCapture = null // 「編輯全畫面」截的那張 { id, crop }：crop 是截取時的範圍，用來判斷調整過沒有
 			this.selectedItem = null // 選取中的直線或方框：滾輪立刻改它的粗細
 			this.isRendering = false // 重繪移除文字框時會觸發失焦，這時不處理
 			this.inks = new Map() // 每張圖在畫面上的畫布
-			this.lastMiddleClick = 0 // 上次在空白處中鍵單擊的時間，雙擊框起整個畫面
-			this.middlePress = null // 空白處按住中鍵的計時器，時間到就截整頁；放開時還在表示是短按
 			this.lastCaptureAt = 0 // 整頁拼接上一次截圖的時間，控制截圖頻率
 			this.scrollLock = null // 截圖模式鎖住的捲動位置：{ x, y }
 			this.toolbarDrag = null // 拖曳工具列時，游標與工具列左上角的距離
@@ -207,6 +221,8 @@
 			this.snapshotTimer = null
 			this.statusTimer = null
 			this.countdown = null // 一般模式按數字鍵的倒數：{ remain, timer }，倒數完凍結畫面進入截圖模式
+			this.delay = DELAY_DEFAULT // 延遲按鈕的秒數：按下延遲按鈕時倒數這麼多秒再進入截圖模式
+			this.delayWheel = 0 // 延遲按鈕上累積的滾動量
 			this.saveTimer = null
 			this.clearTimer = null
 			this.syncTimer = null
@@ -275,19 +291,22 @@
 				this._focusEditor()
 			})
 			this.$marks.on('click', '.js-item-remove', e => {
+				// 刪掉的是輸入中的文字框時，不再把焦點拉回它
+				if (this.editingItem?.id === $(e.currentTarget).closest('.js-item').data('id')) this.editingItem = null
 				this._removeItem($(e.currentTarget).closest('.js-shot').data('shot'), $(e.currentTarget).closest('.js-item').data('id'))
 				this._focusEditor()
 			})
 			this.$marks.on('click', '.js-draw-tool', e => this._setTool(e.currentTarget.dataset.tool))
 			this.$marks.on('click', '.js-draw-color', e => this._toggleColorMenu(e.currentTarget))
 			this.$marks.on('click', '.js-draw-color-option', e => this._setColor($(e.currentTarget).closest('.js-shot').data('shot'), e.currentTarget.dataset.color))
-			// 按顏色時不搶走焦點：打字中的文字框才不會先結束編輯，選的顏色才改得到它
-			this.$marks.on('mousedown', '.js-draw-color, .js-draw-color-option', e => e.preventDefault())
+			// 按顏色、文字框的 × 時不搶走焦點：打字中的文字框才不會先結束編輯，選的顏色才改得到它，× 也不會先消失
+			this.$marks.on('mousedown', '.js-draw-color, .js-draw-color-option, .js-item-remove', e => e.preventDefault())
 			this.$marks.on('click', '.js-crop-recapture', e => this._recapture($(e.currentTarget).closest('.js-shot').data('shot')))
 			this.$marks.on('click', '.js-draw-help-toggle', e => this._toggleDrawHelp(e.currentTarget))
 			this.$marks.on('input', '.js-item-text', e => this._onTextInput(e))
 			// jQuery 的 focusout 是掛在 document 上模擬的，進不了 Shadow DOM，要用原生事件
 			this.$marks[0].addEventListener('focusout', this._onTextBlur)
+			this.$marks[0].addEventListener('focusin', this._onTextFocus)
 
 			// 舞台蓋著凍結的截圖，不顯示瀏覽器選單，避免以為是在操作網頁；右側欄、工具列保留瀏覽器選單（可在縮圖上複製、另存圖片）
 			this.$stage.on('contextmenu', e => this._onContextMenu(e))
@@ -301,12 +320,27 @@
 				if (!$(e.target).closest('.js-help, .js-help-toggle, .js-gallery-help, .js-gallery-help-toggle, .js-draw-help, .js-draw-help-toggle, .js-draw-color, .js-draw-color-menu').length) this._closeHelp()
 			})
 			this.$editor.on('click', '.js-capture-toggle', () => this.toggleCapture())
+			// 倒數中同一顆按鈕變成取消
+			this.$delay.on('click', () => this.countdown ? this._cancelCountdown() : this._startCountdown(this.delay))
+			// 延遲按鈕：滾輪調整秒數，不讓網頁跟著捲動；jQuery 無法設定 passive: false
+			this.$delay[0].addEventListener('wheel', this._onDelayWheel, { passive: false })
+			this.$delay.on('keydown', e => this._onDelayKeydown(e))
+			this.$editor.on('click', '.js-capture-screen', () => this._onCaptureScreen())
+			this.$editor.on('click', '.js-capture-page', () => this._captureFullPage())
 			this.$editor.on('click', '.js-image-zoom', e => this._openGallery(this._shotOfTool(e)))
 			this.$editor.on('click', '.js-gallery-close', () => this._closeGallery())
 			this.$editor.on('click', '.js-gallery-prev', () => this._moveGallery(-1))
 			this.$editor.on('click', '.js-gallery-next', () => this._moveGallery(1))
 			// 放大時不讓底下的網頁跟著捲動；jQuery 無法設定 passive: false
 			this.$gallery[0].addEventListener('wheel', e => e.preventDefault(), { passive: false })
+			// 位置條：拖曳滑塊捲動，按軌道跳到該處；選取編輯時也能用，滾輪在上面一律上下捲
+			this.$galleryScrollbar.on('pointerdown', e => this._startScrollbarDrag(e))
+			this.$galleryScrollbar.on('pointermove', e => this._moveScrollbarDrag(e))
+			this.$galleryScrollbar.on('pointerup pointercancel', () => this._endScrollbarDrag())
+			this.$galleryScrollbar[0].addEventListener('wheel', e => {
+				e.preventDefault()
+				this._scrollGallery(0, e.deltaY * (e.deltaMode === 1 ? 16 : 1))
+			}, { passive: false })
 			this.$editor.on('click', '.js-shot-goto', e => this._viewShot(this._shotOfTool(e)))
 			this.$editor.on('click', '.js-dialog-cancel', () => this._closeDialog())
 			this.$editor.on('click', '.js-dialog-url, .js-dialog-go', e => this._goToShot(e))
@@ -317,7 +351,6 @@
 			this.$editor.on('click', '.js-panel-clear', () => this._requestClearDraft())
 			this.$editor.on('click', '.js-image-remove', e => this._removeCard(e.currentTarget))
 			this.$editor.on('click', '.js-image-copy-url', e => this._copyUrl(this._shotOfTool(e)))
-			this.$editor.on('click', '.js-countdown-cancel', () => this._cancelCountdown())
 			this.$editor.on('click', '.js-panel-tab', e => this._setPanelTab(e.currentTarget.dataset.tab))
 
 			this.$editor.on('keydown', e => this._onKeydown(e))
@@ -345,7 +378,6 @@
 			window.removeEventListener('pointerup', this._cancelLongPress, true)
 			window.removeEventListener('blur', this._cancelLongPress)
 			this._cancelLongPress()
-			this._cancelMiddlePress()
 			chrome.storage.onChanged.removeListener(this._onStorageChanged)
 			if (isTakenOver) {
 				clearTimeout(this.saveTimer)
@@ -448,14 +480,15 @@
 				{
 					name: '通用',
 					rows: [
-						[mouseKey('right', '長按'), '進入/離開截圖模式'],
 						...(this.shortcut ? [[keyCombo(this.shortcut), '進入/離開截圖模式']] : []),
 					],
 				},
 				{
 					name: '一般模式',
 					rows: [
-						[`${keyCap('0')}~${keyCap('9')}`, '延遲進入截圖模式'],
+						[mouseKey('right', '長按'), '進入截圖模式'],
+						[`${keyCap('0')}~${keyCap('9')}`, '進入截圖模式 (延遲N秒)'],
+						[mouseKey('wheel'), '調整延遲秒數 (按鈕上)'],
 						[keyCap('Esc'), '取消延遲倒數'],
 					],
 				},
@@ -463,9 +496,8 @@
 					name: '截圖模式',
 					rows: [
 						[mouseKey('left'), '截取畫面'],
-						[mouseKey('middle', '雙擊'), '截取整個畫面'],
-						[mouseKey('middle', '長按'), '截取整個網頁 (整頁)'],
 						[mouseKey('right'), '取消選取'],
+						[mouseKey('right', '雙擊'), '離開截圖模式 (非編輯時)'],
 					],
 				},
 			]
@@ -480,6 +512,7 @@
 						[mouseKey('wheel'), '調整線條粗細或文字大小'],
 						[keyCombo('Ctrl+Z'), '復原'],
 						[keyCombo('Ctrl+Y'), '重做'],
+						[keyCombo('Delete'), '刪除選取的線條或方框'],
 					],
 				},
 			]
@@ -493,9 +526,8 @@
 					rows: [
 						[keyCap('←') + keyCap('→'), '上一張、下一張'],
 						[mouseKey('wheel'), '上下 / 左右捲動'],
-						[mouseKey('middle', '雙擊'), '截取整個畫面 (空白處)'],
 						[mouseKey('right'), '取消選取 / 隱藏UI'],
-						[mouseKey('right', '長按'), '離開畫廊'],
+						[mouseKey('right', '雙擊'), '離開畫廊 (非編輯時)'],
 					],
 				},
 			]
@@ -571,14 +603,21 @@
 					<!-- 收合時的位置：放在右側欄後面，不會被蓋住 -->
 					<div class="screenshot_toolbar js-toolbar">
 						<div class="screenshot_toolbar--head js-toolbar-head">
-							<span class="screenshot_toolbar_title">截圖工具 <span class="_mode js-mode-label"></span></span>
+							<span class="screenshot_toolbar_title">截圖工具 <span class="_mode js-mode-label"></span><span class="_countdown js-countdown-label"></span></span>
 							<button class="screenshot_iconBtn js-help-toggle" type="button" title="操作說明" aria-label="操作說明" aria-expanded="false">${ICON_HELP}</button>
 							<button class="screenshot_iconBtn is_danger is_withText js-close" type="button">結束</button>
 						</div>
 						<div class="screenshot_toolbar--body">
 							<button class="screenshot_captureBtn js-capture-toggle" type="button" title="進入截圖模式" aria-pressed="false">${ICON_CROP}截圖編輯</button>
+							<!-- 一般模式才顯示：按下開始倒數，倒數完進入截圖模式；滾輪調整秒數。截圖編輯本身不倒數 -->
+							<button class="screenshot_delay js-delay" type="button" title="滾輪調整秒數 (${DELAY_MIN}~${DELAY_MAX})"><span class="_idle">${ICON_TIMER}<span class="js-delay-value">${DELAY_DEFAULT}</span> 秒後截圖</span><span class="_cancel">${ICON_CLOSE}取消<kbd class="_kbd">Esc</kbd></span></button>
 							<span class="screenshot_status js-status" role="status"></span>
 							<button class="screenshot_iconBtn js-panel-toggle" type="button" title="截圖清單" aria-label="截圖清單" aria-expanded="false">${ICON_PANEL}<span class="_count js-panel-count"></span></button>
+						</div>
+						<!-- 只在截圖模式顯示 -->
+						<div class="screenshot_toolbar--capture">
+							<button class="screenshot_btn js-capture-screen" type="button">${ICON_SCREEN}編輯全畫面<span class="_check">${ICON_CHECK}</span></button>
+							<button class="screenshot_btn js-capture-page" type="button">${ICON_PAGE}截取整頁</button>
 						</div>
 						<div class="screenshot_help js-help" role="note" hidden>${this._helpContent('操作說明', this._mainHelp())}</div>
 					</div>
@@ -601,6 +640,10 @@
 							<div class="screenshot_help js-gallery-help" role="note" hidden>${this._helpContent('畫廊編輯', this._galleryHelp())}</div>
 						</div>
 					</div>
+					<!-- 放大的圖比畫面高時（整頁截圖等），右側顯示目前看到的範圍；可拖曳滑塊或按軌道跳轉，捲動時旁邊顯示百分比 -->
+					<div class="screenshot_galleryScroll js-gallery-scrollbar" aria-hidden="true" hidden>
+						<div class="_thumb"><span class="_label js-gallery-scrollbar-label"></span></div>
+					</div>
 					<!-- 畫圖工具列 (?) 的說明：工具列會隨重繪重建，說明放在外層，位置由 JS 依按鈕算出 -->
 					<div class="screenshot_help screenshot_drawHelp js-draw-help" role="note" hidden>${this._helpContent('編輯截圖', this._drawHelp())}</div>
 				</div>
@@ -620,7 +663,11 @@
 			this.$draft = this.$editor.find('.js-draft')
 			this.$status = this.$editor.find('.js-status')
 			this.$captureToggle = this.$editor.find('.js-capture-toggle')
+			this.$captureScreen = this.$editor.find('.js-capture-screen')
+			this.$delay = this.$editor.find('.js-delay')
+			this.$delayValue = this.$editor.find('.js-delay-value')
 			this.$modeLabel = this.$editor.find('.js-mode-label')
+			this.$countdownLabel = this.$editor.find('.js-countdown-label')
 			this.$dialog = this.$editor.find('.js-dialog')
 			this.$dialogLinks = this.$editor.find('.js-dialog-url, .js-dialog-go')
 			this.$dialogUrl = this.$editor.find('.js-dialog-url')
@@ -636,6 +683,8 @@
 			this.$gallery = this.$editor.find('.js-gallery')
 			this.$galleryCount = this.$editor.find('.js-gallery-count')
 			this.$galleryNav = this.$editor.find('.js-gallery-nav')
+			this.$galleryScrollbar = this.$editor.find('.js-gallery-scrollbar')
+			this.$galleryScrollbarLabel = this.$editor.find('.js-gallery-scrollbar-label')
 			this.$panelClear = this.$editor.find('.js-panel-clear')
 			this.$panelTabs = this.$editor.find('.js-panel-tab')
 
@@ -656,18 +705,6 @@
 				return
 			}
 
-			// 空白處按中鍵：截圖模式長按截整頁，短按在放開時判斷雙擊（_onBlankMiddleClick）
-			// 放大中沒有整頁截圖，按下就判斷雙擊
-			if (e.button === 1) {
-				e.preventDefault()
-				if (this._shotsAt(e).length) return
-				if (this.frozenShot) {
-					this._onBlankMiddleClick()
-				} else {
-					this._startMiddlePress()
-				}
-				return
-			}
 			// 右鍵在 contextmenu 處理（_onContextMenu），按下時不做事
 			if (e.button === 2) return
 			// 刪除鈕、「截圖」按鈕交給 click 處理；不擋的話會被當成點空白處，取消顯示位置，按鈕消失就收不到 click
@@ -782,12 +819,6 @@
 		}
 
 		async _onPointerUp(e) {
-			// 中鍵放開時長按還沒觸發：算短按，判斷雙擊；pointercancel 只取消
-			if (e.button === 1 && this.middlePress) {
-				this._cancelMiddlePress()
-				if (e.type === 'pointerup') this._onBlankMiddleClick()
-				return
-			}
 			if (this.drawing) {
 				this._finishDrawing(e.type === 'pointerup')
 				return
@@ -945,52 +976,43 @@
 		}
 
 		_onResize = () => {
+			// 整頁截圖時偵錯介面會暫時改網頁尺寸、顯示提示列，這段期間的尺寸不準，截完再依實際視窗重算
+			if (this.isBusy) return
 			if (this.$toolbar.hasClass('is_moved')) this._placeToolbar(this.$toolbar[0].offsetLeft, this.$toolbar[0].offsetTop)
 			// 視窗變窄時，拖曳過的右側欄拉回視窗內
 			if (this.panelLeft !== null) this._setPanelLeft(this.panelLeft)
 			this._paintDim()
 		}
 
-		// 右鍵（短按）：有選取藍框時取消選取；沒有選取時，放大中隱藏放大的工具列（頁數、上下頁、右上按鈕），方便看整張圖；按左鍵後恢復
-		// 離開截圖模式、關閉放大改為長按右鍵（_onLongPress），短按不會不小心離開
-		// 長按觸發後放開時的這一次 contextmenu，已在 _onPageContextMenu 擋掉，不會走到這裡
+		// 右鍵單擊：有選取藍框時取消選取；沒有選取時，放大中隱藏放大的工具列（頁數、上下頁、右上按鈕），方便看整張圖；按左鍵後恢復
+		// 右鍵雙擊（沒有選取藍框時）：放大中關閉放大，截圖模式離開截圖模式；有選取時第一下只取消選取，不算進雙擊
 		_onContextMenu(e) {
 			// 也不冒泡到網頁：網站的自訂右鍵選單常掛在 document 上
 			e.preventDefault()
 			e.stopPropagation()
 			if (this.isBusy || this.drawing || this.adjusting || this.moving || this.dragStart) return
 			if (this.focusedShot) {
+				this.lastRightClick = 0
 				this._clearFocus()
-			} else if (this.frozenShot) {
+				return
+			}
+			const now = Date.now()
+			if (now - this.lastRightClick <= DOUBLE_CLICK_DELAY) {
+				this.lastRightClick = 0
+				if (this.frozenShot) {
+					this._closeGallery()
+					log('雙擊右鍵，關閉放大')
+				} else if (this.isCapture) {
+					this.toggleCapture()
+					log('雙擊右鍵，離開截圖模式')
+				}
+				return
+			}
+			this.lastRightClick = now
+			if (this.frozenShot) {
 				this._closeHelp()
 				this.$editor.addClass('is_gallery_hidden')
 			}
-		}
-
-		// 截圖模式空白處按住中鍵：計時，時間到就整頁截圖；放開前觸發的話，放開時不再算短按
-		_startMiddlePress() {
-			this._cancelMiddlePress()
-			this.middlePress = setTimeout(() => {
-				this.middlePress = null
-				this.lastMiddleClick = 0
-				this._captureFullPage()
-			}, LONG_PRESS_DELAY)
-		}
-
-		_cancelMiddlePress() {
-			clearTimeout(this.middlePress)
-			this.middlePress = null
-		}
-
-		// 空白處中鍵雙擊（短按兩下）：框起整個畫面；放大中是畫面上看得到的範圍
-		_onBlankMiddleClick() {
-			const now = Date.now()
-			if (now - this.lastMiddleClick <= DOUBLE_CLICK_DELAY) {
-				this.lastMiddleClick = 0
-				this._captureFull()
-				return
-			}
-			this.lastMiddleClick = now
 		}
 
 		// 整頁截圖（含捲動範圍）：先用偵錯介面一次截完，失敗時逐段捲動網頁截圖再拼接，截圖期間舞台仍蓋在網頁上，滑鼠、滾輪、捲動按鍵都碰不到網頁
@@ -1022,6 +1044,7 @@
 			} finally {
 				this.$editor[0].style.opacity = ''
 				this.isBusy = false
+				this._onResize()
 			}
 
 			const bitmap = await createImageBitmap(this._dataUrlToBlob(result.dataUrl))
@@ -1048,7 +1071,11 @@
 			this._showSnapshot(this._renderShot(shot), `已加入整頁截圖（第 ${index} 張）`)
 			log('整頁截圖', { 第幾張: index, 網頁尺寸: `${result.width} × ${result.height}`, 圖片尺寸: `${bitmap.width} × ${bitmap.height}` })
 
-			// 截完離開截圖模式，展開截圖清單的整頁分頁，選取新的卡片並捲進可見範圍（和「前往」接回時相同）
+			await this._showInPanel(shot)
+		}
+
+		// 整頁截完後：離開截圖模式，展開截圖清單的整頁分頁，選取新的卡片並捲進可見範圍（和「前往」接回時相同）
+		async _showInPanel(shot) {
 			if (this.isCapture) await this.toggleCapture()
 			if (!this._isPanelOpen()) this._openPanel()
 			this._syncPanel()
@@ -1200,6 +1227,32 @@
 			return !(target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))
 		}
 
+		// 延遲按鈕上滾輪：往上加一秒、往下減一秒；觸控板滾動量小，累積到 WHEEL_STEP 才跳
+		_onDelayWheel = e => {
+			e.preventDefault()
+			if (this.countdown) return
+			if (e.deltaY * this.delayWheel < 0) this.delayWheel = 0
+			this.delayWheel += e.deltaY
+			if (Math.abs(this.delayWheel) < WHEEL_STEP) return
+			const step = this.delayWheel < 0 ? 1 : -1
+			this.delayWheel = 0
+			this._setDelay(this.delay + step)
+		}
+
+		// 鍵盤操作：焦點在延遲按鈕時，↑ → 加一秒、↓ ← 減一秒
+		_onDelayKeydown(e) {
+			const step = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[e.key]
+			if (!step || this.countdown) return
+			e.preventDefault()
+			this._setDelay(this.delay + step)
+		}
+
+		// 只在這次開啟期間有效，不存起來；重新開啟回到預設秒數
+		_setDelay(seconds) {
+			this.delay = Math.min(Math.max(Math.round(seconds), DELAY_MIN), DELAY_MAX)
+			this.$delayValue.text(this.delay)
+		}
+
 		// 倒數期間網頁照常可操作，可以先打開選單；倒數中再按數字就以新的秒數重新開始
 		_startCountdown(seconds) {
 			this._cancelCountdown()
@@ -1279,16 +1332,13 @@
 			this._clearFocus()
 		}
 
-		// 按住右鍵計時，時間到就切換：一般模式在網頁上按住進入截圖模式；截圖模式、放大中在舞台上按住離開
+		// 一般模式在網頁上按住右鍵計時，時間到就進入截圖模式；離開截圖模式、關閉放大改為雙擊右鍵（_onContextMenu）
 		// Windows 的右鍵選單在放開時才出現，放開時再擋掉這一次；macOS、Linux 按下就出現選單，選單出現時取消計時
 		_onLongPressStart = e => {
 			this.isMenuSuppressed = false
 			if (e.button !== 2 || this.isBusy) return
-			const path = e.composedPath()
-			// 一般模式：按在網頁上（工具列、右側欄除外）；截圖模式、放大中：按在舞台上，且沒有在畫圖、拖曳
-			const isIdle = !this.isCapture && !path.includes(this.host)
-			const isEditing = this.isCapture && path.includes(this.$stage[0]) && !this.drawing && !this.adjusting && !this.moving && !this.dragStart
-			if (!isIdle && !isEditing) return
+			// 按在網頁上（工具列、右側欄除外）
+			if (this.isCapture || e.composedPath().includes(this.host)) return
 			this._cancelLongPress()
 			this.longPress = { x: e.clientX, y: e.clientY, timer: setTimeout(() => this._onLongPress(), LONG_PRESS_DELAY) }
 		}
@@ -1304,19 +1354,13 @@
 
 		_onLongPress() {
 			this.longPress = null
-			// 放開右鍵時的選單、以及舞台上的短按右鍵（取消選取）都不要觸發
+			// 放開右鍵時的選單不要出現，也不要算成舞台上的右鍵單擊
 			this.isMenuSuppressed = true
-			if (this.frozenShot) {
-				this._closeGallery()
-				log('長按右鍵，關閉放大')
-			} else {
-				const isEntering = !this.isCapture
-				this.toggleCapture()
-				log(`長按右鍵，${isEntering ? '進入' : '離開'}截圖模式`)
-			}
+			this.toggleCapture()
+			log('長按右鍵，進入截圖模式')
 		}
 
-		// 長按右鍵切換後，放開時的這一次右鍵選單擋掉（掛在 window 的捕獲階段，舞台的 _onContextMenu 也收不到）
+		// 長按右鍵進入後，放開時的這一次右鍵選單擋掉（掛在 window 的捕獲階段，舞台的 _onContextMenu 也收不到）
 		_onPageContextMenu = e => {
 			// 選單已經出現（macOS、Linux 按下就出現），不再進入截圖模式
 			this._cancelLongPress()
@@ -1346,6 +1390,19 @@
 				e.preventDefault()
 				this._redo()
 			}
+			if (e.key === 'Delete') this._removeSelected(e)
+		}
+
+		// 選取中的直線、箭頭、方框按 Delete 刪除，和按它的 × 一樣
+		_removeSelected(e) {
+			const shot = this.shots.find(entry => entry.items.includes(this.selectedItem))
+			if (!shot) return
+			e.preventDefault()
+			const { id } = this.selectedItem
+			this.selectedItem = null
+			this._removeItem(shot, id)
+			this._focusEditor()
+			log('按 Delete 刪除選取的內容', { 位於第幾張圖: this.shots.indexOf(shot) + 1 })
 		}
 
 		// 起點換算成目前視窗座標，按住時捲動網頁，框才會跟著延伸；超出視窗的部分不在截圖內
@@ -1522,10 +1579,48 @@
 			await this._saveImage(shot)
 		}
 
+		// 工具列「編輯全畫面」：同一個凍結畫面只截一張，避免一直按截出太多張
+		// 按下：框住整個畫面，按鈕維持按下；再按一次：還沒編輯就移除這張；編輯過（畫了內容、調整過範圍）按鈕停用
+		async _onCaptureScreen() {
+			if (!this.isCapture || this.isBusy || this.frozenShot) return
+			const current = this._screenCaptureShot()
+			if (current) {
+				if (this._isScreenCaptureEdited(current)) return
+				this._removeShot(current.id)
+				this.screenCapture = null
+				log('取消編輯全畫面')
+			} else {
+				const shot = await this._captureFull()
+				if (shot) this.screenCapture = { id: shot.id, crop: JSON.stringify(shot.crop) }
+			}
+			this._syncScreenCaptureBtn()
+			this._focusEditor()
+		}
+
+		// 目前凍結畫面上，用「編輯全畫面」截的那張；換了凍結畫面（重新進入截圖模式）或已刪除就沒有
+		_screenCaptureShot() {
+			const shot = this.screenCapture && this.shots.find(item => item.id === this.screenCapture.id)
+			return shot && this.screen && this._screenIdOf(shot) === this._screenIdOf(this.screen) ? shot : null
+		}
+
+		_isScreenCaptureEdited(shot) {
+			return shot.items.length > 0 || JSON.stringify(shot.crop) !== this.screenCapture.crop
+		}
+
+		_syncScreenCaptureBtn() {
+			const shot = this._screenCaptureShot()
+			const isEdited = Boolean(shot) && this._isScreenCaptureEdited(shot)
+			this.$captureScreen
+				.toggleClass('is_active', Boolean(shot) && !isEdited)
+				.attr('aria-pressed', String(Boolean(shot)))
+				.prop('disabled', isEdited)
+				.attr('title', isEdited ? '這張已編輯，不能再截取或移除' : shot ? '再按一次移除這張' : '')
+		}
+
 		// 藍框框住整個可見範圍；扣掉捲軸，右側和下方的框線才看得到
-		async _captureFull() {
+		_captureFull() {
 			const { clientWidth, clientHeight } = this.$stage[0]
-			await this._setCrop({ left: 0, top: 0, width: clientWidth, height: clientHeight })
+			return this._setCrop({ left: 0, top: 0, width: clientWidth, height: clientHeight })
 		}
 
 		// 每框一次就新增一個藍框（一張圖），底圖用凍結畫面；放大時用放大中的圖
@@ -1551,6 +1646,7 @@
 			this._syncPanel()
 			this._saveDraft()
 			log('設定截圖範圍', { 位於第幾張圖: this.shots.indexOf(shot) + 1, 範圍: rect })
+			return shot
 		}
 
 		// 顯示位置時框下方的「截圖」：以同一個範圍再截一張新圖，適合輪播等同位置、不同內容的畫面
@@ -1783,11 +1879,20 @@
 			return Math.round((item.size ?? TEXT_SIZE) * TEXT_LINE_RATIO)
 		}
 
+		// 點進已經打好的文字框也算輸入中：選顏色、滾輪調字級都套用到它
+		_onTextFocus = e => {
+			if (!$(e.target).is('.js-item-text')) return
+			const shot = $(e.target).closest('.js-shot').data('shot')
+			this.editingItem = shot?.items.find(entry => entry.id === $(e.target).closest('.js-item').data('id')) || null
+			this._syncShots()
+		}
+
 		// 沒打字的文字框不留下來
 		_onTextBlur = e => {
 			if (this.isRendering || !$(e.target).is('.js-item-text')) return
 
 			this.editingItem = null
+			this._syncShots()
 			const shot = $(e.target).closest('.js-shot').data('shot')
 			const item = shot.items.find(entry => entry.id === $(e.target).closest('.js-item').data('id'))
 			if (item && !item.text.trim()) this._removeItem(shot, item.id)
@@ -1880,6 +1985,7 @@
 		// 除了復原、重做本身，任何編輯都會清掉這個藍框的重做紀錄，和一般編輯軟體一樣
 		_markChanged(shot, { keepRedo = false } = {}) {
 			if (!keepRedo) this.redoStacks.delete(shot)
+			this._syncScreenCaptureBtn()
 			this._saveSoon()
 			this.pendingShots.add(shot)
 			this._syncSoon()
@@ -2232,6 +2338,66 @@
 			return Boolean(this.frozenShot) && this.frozenShot.viewportHeight > this.$stage[0].clientHeight
 		}
 
+		// 位置條：滑塊高度是畫面佔整張圖的比例，位置是目前捲到哪；捲動時顯示百分比，停下來一下就隱藏
+		_syncGalleryScrollbar() {
+			const isTall = this._isGalleryTall()
+			this.$galleryScrollbar.prop('hidden', !isTall)
+			if (!isTall) {
+				this.galleryScrollbarY = null
+				return
+			}
+			const { clientHeight } = this.$stage[0]
+			const total = this.frozenShot.viewportHeight
+			const ratio = clientHeight / total
+			const progress = this.galleryScrollY / (total - clientHeight)
+			this.$galleryScrollbar.css({ '--thumb-size': `${ratio * 100}%`, '--thumb-top': `${progress * (1 - ratio) * 100}%` })
+			this.$galleryScrollbarLabel.text(`${Math.round(progress * 100)}%`)
+
+			// 第一次顯示（剛放大、換張）不算捲動
+			const hasScrolled = this.galleryScrollbarY !== null && this.galleryScrollbarY !== this.galleryScrollY
+			this.galleryScrollbarY = this.galleryScrollY
+			if (!hasScrolled) return
+			this.$galleryScrollbar.addClass('is_scrolling')
+			clearTimeout(this.galleryScrollbarTimer)
+			this.galleryScrollbarTimer = setTimeout(() => this.$galleryScrollbar.removeClass('is_scrolling'), GALLERY_SCROLLBAR_DELAY)
+		}
+
+		// 按住位置條：按在滑塊上從目前位置拖曳；按在軌道上先讓滑塊中心跳到按的位置，再接著拖曳
+		// 滑塊上方的距離 = 捲動距離 × 軌道高 ÷ 整張圖高，所以拖曳 1px 等於捲動「圖高 ÷ 軌道高」px
+		_startScrollbarDrag(e) {
+			if (e.button !== 0 || !this._isGalleryTall()) return
+			e.preventDefault()
+			e.stopPropagation()
+			const track = this.$galleryScrollbar[0]
+			const trackRect = track.getBoundingClientRect()
+			const thumbRect = track.querySelector('._thumb').getBoundingClientRect()
+			const scale = this.frozenShot.viewportHeight / trackRect.height
+			if (e.clientY < thumbRect.top || e.clientY > thumbRect.bottom) {
+				this._setGalleryScrollY((e.clientY - trackRect.top - thumbRect.height / 2) * scale)
+			}
+			this.scrollbarDrag = { y: e.clientY, scroll: this.galleryScrollY, scale }
+			track.setPointerCapture(e.pointerId)
+			this.$galleryScrollbar.addClass('is_dragging')
+		}
+
+		_moveScrollbarDrag(e) {
+			if (!this.scrollbarDrag) return
+			const { y, scroll, scale } = this.scrollbarDrag
+			this._setGalleryScrollY(scroll + (e.clientY - y) * scale)
+		}
+
+		_endScrollbarDrag() {
+			this.scrollbarDrag = null
+			this.$galleryScrollbar.removeClass('is_dragging')
+		}
+
+		_setGalleryScrollY(value) {
+			const next = this._clampGalleryScroll(value, 'y')
+			if (next === this.galleryScrollY) return
+			this.galleryScrollY = next
+			this._syncShots()
+		}
+
 		// 放大中的底圖比畫面高或寬，畫的內容和控制點會捲到畫面外
 		_isGalleryOversize() {
 			return this._isGalleryTall() || (Boolean(this.frozenShot) && this.frozenShot.viewportWidth > this.$stage[0].clientWidth)
@@ -2304,6 +2470,8 @@
 			}
 			const isScrolled = this.frozenShot && (this.galleryScrollX || this.galleryScrollY)
 			this.$backdrop[0].style.transform = isScrolled ? `translate(${-this.galleryScrollX}px, ${-this.galleryScrollY}px)` : ''
+			this._syncGalleryScrollbar()
+			this._syncScreenCaptureBtn()
 			this.$marks.children('.js-shot').each((_, el) => {
 				const shot = $(el).data('shot')
 				const offset = this._shotOffset(shot)
@@ -2322,8 +2490,10 @@
 				const selected = this._selectedOf(shot)
 				$(el).find('.js-item').each((_, item) => $(item).toggleClass('is_selected', $(item).data('id') === selected?.id))
 				$box.find('.js-draw-size').text(`${selected ? selected.width ?? LINE_WIDTH : this.activeTool === 'text' ? this.textSize : this.lineWidth}px`)
-				// 顏色鈕顯示選取中內容的顏色，沒有選取時是下一筆的顏色
-				const color = selected ? selected.color ?? COLOR_MARK : this.color
+				// 顏色鈕顯示選取中或打字中內容的顏色，都沒有時是下一筆的顏色
+				const editing = shot.items.includes(this.editingItem) ? this.editingItem : null
+				const target = selected || editing
+				const color = target ? target.color ?? COLOR_MARK : this.color
 				$box.find('.js-draw-color-swatch').css('--swatch', color)
 				$box.find('.js-draw-color-option').each((_, option) => $(option).attr('aria-selected', String(option.dataset.color === color)))
 			})
@@ -2460,7 +2630,7 @@
 
 			this._syncPanelCounts()
 			const entries = this._panelEntries(this.panelTab)
-			this.$panelEmpty.prop('hidden', entries.length > 0).text(this.panelTab === 'page' ? '還沒有整頁截圖，截圖模式下在空白處雙擊中鍵。' : '還沒有截圖，進入截圖模式後框選範圍。')
+			this.$panelEmpty.prop('hidden', entries.length > 0).text(this.panelTab === 'page' ? '還沒有整頁截圖，進入截圖模式後按「截取整頁」。' : '還沒有截圖，進入截圖模式後框選範圍。')
 			this.$panelImages.empty()
 			// 草稿圖片還在載入的先顯示讀取中的卡片，載入後由 _showLoadedImage 換掉
 			entries.forEach((shot, index) => this.$panelImages.append(this.draftQueue.includes(shot) ? this._loadingCard(shot, index + 1) : this._panelCard(shot, index + 1)))
@@ -3091,20 +3261,13 @@
 		}
 
 		// 有提示時顯示幾秒後清空
-		// 倒數中沒有其他提示時，狀態文字顯示倒數（is_countdown 醒目顯示）
+		// 倒數中延遲按鈕變成「✕ 取消 Esc」，標題後面顯示「(N 秒後截圖...)」並閃爍
 		_setStatus(message) {
 			clearTimeout(this.statusTimer)
-			const isCountdown = !message && Boolean(this.countdown)
-			this.$status.toggleClass('is_countdown', isCountdown)
-			if (isCountdown) {
-				// 結構只建一次，每秒只換數字：整段重建的話，剛好在換秒時按下的取消會失效
-				if (!this.$status.find('.js-countdown-remain').length) {
-					this.$status.html('<span class="js-countdown-remain"></span> 秒後截圖<br><button class="screenshot_link js-countdown-cancel" type="button" title="取消倒數">Esc 取消</button>')
-				}
-				this.$status.find('.js-countdown-remain').text(this.countdown.remain)
-			} else {
-				this.$status.text(message || '') // 沒有提示時不顯示文字
-			}
+			this.$editor.toggleClass('is_countdown', Boolean(this.countdown))
+			this.$delay.attr('title', this.countdown ? '取消倒數 (Esc)' : `滾輪調整秒數 (${DELAY_MIN}~${DELAY_MAX})`)
+			this.$countdownLabel.text(this.countdown ? `(${this.countdown.remain} 秒後截圖...)` : '')
+			this.$status.text(message || '') // 沒有提示時不顯示文字
 			if (message) this.statusTimer = setTimeout(() => this._setStatus(), 3000)
 		}
 

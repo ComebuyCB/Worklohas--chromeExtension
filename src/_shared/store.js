@@ -176,9 +176,10 @@ class WlClipStore extends WlSyncStore {
   }
 }
 
-// ── 測試帳密 ──────────────────────────────────────────────
-// { id, site, account, password, timestamp }；site 例如 abc.worklohas.dev 或 abc.worklohas.dev/admin
-const WL_PM_SITE_PATTERN = /^([a-z0-9-]+\.)*worklohas\.(com|dev)(\/admin)?$/;
+// ── 測試站帳密 ──────────────────────────────────────────────
+// { id, site, account, password, timestamp }；site 例如 abc-dev.worklohas.com、abc.worklohas.dev，後台加上 /admin
+// 只開放 ???-dev.worklohas.com 與 worklohas.dev（含子網域）；content.js 也用這個判斷目前網頁能不能用帳密管理
+const WL_PM_SITE_PATTERN = /^([a-z0-9-]+-dev\.worklohas\.com|([a-z0-9-]+\.)*worklohas\.dev)(\/admin)?$/;
 
 class WlPMStore extends WlSyncStore {
   constructor() {
@@ -193,7 +194,7 @@ class WlPMStore extends WlSyncStore {
       password: String(item.password ?? ''),
       timestamp: item.timestamp || new Date().toISOString(),
     };
-    if (!WL_PM_SITE_PATTERN.test(clean.site)) throw new Error('網站格式錯誤，例如 abc.worklohas.dev 或 abc.worklohas.dev/admin');
+    if (!WL_PM_SITE_PATTERN.test(clean.site)) throw new Error('網站格式錯誤，例如 abc-dev.worklohas.com、abc.worklohas.dev 或 abc.worklohas.dev/admin');
     if (!clean.account) throw new Error('請填寫帳號');
     if (!clean.password) throw new Error('請填寫密碼');
     if (!clean.id) delete clean.id;

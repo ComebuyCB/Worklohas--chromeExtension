@@ -8,6 +8,7 @@
  * - "example.com"           僅匹配 hostname，不限制路徑（比對所有路徑）
  * - "*.example.com/*"       萬用字元主機，匹配所有子網域的所有路徑
  * - "*.example.com/admin*"  萬用字元主機 + 前綴路徑匹配
+ * - "*-dev.example.com/*"   第一段以 -dev 結尾的子網域，例如 abc-dev.example.com（* 只代表一段）
  *
  * 最外層 key 為識別名稱，僅作為 toggleKey 預設值，不參與 URL 比對。
  * toggleKey: 多個 entry 共用同一開關時設定相同值（預設使用 key）
@@ -88,13 +89,13 @@ const inject_sites = {
   },
   "worklohas-pm": {
     "info": {
-      "title": "Worklohas 測試站",
-      "description": "帳密管理 (worklohas.com / worklohas.dev)",
+      "title": "測試站帳密管理",
+      "description": "帳密管理 -dev.worklohas.com / worklohas.dev",
       "group": "一般"
     },
     "paths": [
       {
-        "url": "*.worklohas.com/*",
+        "url": "*-dev.worklohas.com/*",
         "inject": {
           "css": ["src/inject/worklohas.com/index.css"],
           "js": ["src/inject/worklohas.com/index.js"]

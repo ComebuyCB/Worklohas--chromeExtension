@@ -34,15 +34,7 @@ function _matchUrlPattern(hostname, pathname, pattern) {
   const hasPath = slashIdx !== -1;
   const pathPat = hasPath ? pattern.slice(slashIdx + 1) : '';
 
-  // host 比對
-  let hostMatch;
-  if (hostPat.startsWith('*.')) {
-    const domain = hostPat.slice(2);
-    hostMatch = hostname === domain || hostname.endsWith('.' + domain);
-  } else {
-    hostMatch = hostname === hostPat;
-  }
-  if (!hostMatch) return false;
+  if (!_matchHost(hostname, hostPat)) return false;
 
   // pattern 未帶 / 時，僅比對 host，不限制路徑
   if (!hasPath) return true;
@@ -53,6 +45,22 @@ function _matchUrlPattern(hostname, pathname, pattern) {
   const path = pathname.startsWith('/') ? pathname.slice(1) : pathname;
   if (pathPat.endsWith('*')) return path.startsWith(pathPat.slice(0, -1));
   return path === pathPat;
+}
+
+// host 比對
+// - "*.domain"：domain 本身與所有子網域
+// - "*-dev.domain"：第一段以 -dev 結尾的子網域，例如 abc-dev.domain（* 只代表一段，不含 .）
+// - 其他：精確比對
+function _matchHost(hostname, hostPat) {
+  if (hostPat.startsWith('*.')) {
+    const domain = hostPat.slice(2);
+    return hostname === domain || hostname.endsWith('.' + domain);
+  }
+  if (hostPat.startsWith('*')) {
+    const suffix = hostPat.slice(1);
+    return hostname.endsWith(suffix) && /^[a-z0-9-]+$/.test(hostname.slice(0, -suffix.length));
+  }
+  return hostname === hostPat;
 }
 
 // 已注入檢查（供 injectScript 與 SPA observer 共用）
@@ -78,17 +86,15 @@ chrome.runtime.onMessage.addListener(function(message, sender, sendResponse) {
   return true; // 保持消息通道開啟
 });
 
-// 帳密管理只開放給這些網域
-const PM_HOSTS = ['worklohas.com', 'worklohas.dev'];
-
 // 目前頁面的網站名稱，格式與 inject/worklohas.com/index.js 的 site 相同；不符合時回傳 null
 // 一律由網址算出，不採用網頁送來的 site，避免網頁讀取或改動其他網站的帳密
+// 開放的網域由 _shared/store.js 的 WL_PM_SITE_PATTERN 決定
 function _getPMSite() {
   const { protocol, hostname, pathname } = location;
   if (protocol !== 'https:') return null;
-  if (!PM_HOSTS.some(domain => hostname === domain || hostname.endsWith('.' + domain))) return null;
   const isAdmin = pathname === '/admin' || pathname.startsWith('/admin/');
-  return hostname + (isAdmin ? '/admin' : '');
+  const site = hostname + (isAdmin ? '/admin' : '');
+  return WL_PM_SITE_PATTERN.test(site) ? site : null;
 }
 
 // 帳密管理：inject 腳本在網頁環境無法使用 chrome API，由這裡代為讀寫（資料在 _shared/store.js 的 wlPMStore）
@@ -213,11 +219,7 @@ function _hostHasSpaFeature(hostname) {
     if (!Array.isArray(siteConfig.paths)) continue;
     for (const pathConfig of siteConfig.paths) {
       if (!pathConfig.features?.includes('spa')) continue;
-      const hostPat = pathConfig.url.split('/')[0];
-      const hostMatch = hostPat.startsWith('*.')
-        ? (hostname === hostPat.slice(2) || hostname.endsWith('.' + hostPat.slice(2)))
-        : hostname === hostPat;
-      if (hostMatch) return true;
+      if (_matchHost(hostname, pathConfig.url.split('/')[0])) return true;
     }
   }
   return false;

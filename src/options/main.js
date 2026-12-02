@@ -1,5 +1,5 @@
-/*=== 選項與說明頁：分頁切換、共用工具、功能說明的網站圖示 ===*/
-// 剪貼簿、測試帳密、備份分別在 clipboard.js、passwords.js、backup.js
+/*=== 選項與說明頁：分頁切換、共用工具、功能說明的網站圖示與開關 ===*/
+// 剪貼簿、測試站帳密、備份分別在 clipboard.js、passwords.js、backup.js
 
 // ── 共用工具 ──────────────────────────────────────────────
 // 使用者輸入的文字放進 HTML 前先跳脫
@@ -71,7 +71,7 @@ function initTabs() {
 // 與 popup 相同：優先用設定的 favicon，沒有則抓主網域的 favicon.ico
 function getFaviconUrl(siteKey) {
   const site = inject_sites[siteKey];
-  const primaryHost = site.paths[0].url.split('/')[0].replace(/^\*\./, '');
+  const primaryHost = site.paths[0].url.split('/')[0].replace(/^\*[^.]*\./, '');
   return site.info.favicon || `https://${primaryHost}/favicon.ico`;
 }
 
@@ -82,10 +82,52 @@ async function loadSiteIcon($icon) {
   $icon.replaceWith(`<img src="${res.data.dataUrl}" alt="">`);
 }
 
+// ── 功能說明：網站功能開關 ────────────────────────────────
+// 與 popup 的「網站功能開關」共用 chrome.storage.local 的 siteToggles，沒記錄的視為開啟
+const SITE_TOGGLES_KEY = 'siteToggles';
+
+function getToggleKey(siteKey) {
+  return inject_sites[siteKey].toggleKey || siteKey;
+}
+
+// 只在「功能」區塊的網站功能右側加上開關（「資料存在哪裡」不加）；圖示稍後會被換成 img，所以先記下 siteKey
+async function initSiteToggles() {
+  const { [SITE_TOGGLES_KEY]: toggles = {} } = await chrome.storage.local.get(SITE_TOGGLES_KEY);
+  $('.js-site-toggles .js-site-icon').each(function () {
+    const siteKey = $(this).data('siteKey');
+    const toggleKey = getToggleKey(siteKey);
+    const title = escapeHtml(inject_sites[siteKey].info.title);
+    $(this).closest('.help_feature').append(`
+      <div class="form-check form-switch help_feature-switch">
+        <input class="form-check-input js-site-toggle" type="checkbox" role="switch" data-toggle-key="${toggleKey}" aria-label="啟用 ${title}" title="啟用 / 停用" ${toggles[toggleKey] !== false ? 'checked' : ''}>
+      </div>
+    `);
+  });
+
+  // 存之前重新讀一次，避免蓋掉 popup 在這段期間改的其他網站
+  $(document).on('change', '.js-site-toggle', async e => {
+    const $input = $(e.currentTarget);
+    const { [SITE_TOGGLES_KEY]: latest = {} } = await chrome.storage.local.get(SITE_TOGGLES_KEY);
+    latest[$input.data('toggleKey')] = $input.prop('checked');
+    await chrome.storage.local.set({ [SITE_TOGGLES_KEY]: latest });
+    showToast('網站開關已更新');
+  });
+
+  // popup 改了開關時，這頁同步更新
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area !== 'local' || !changes[SITE_TOGGLES_KEY]) return;
+    const next = changes[SITE_TOGGLES_KEY].newValue || {};
+    $('.js-site-toggle').each(function () {
+      $(this).prop('checked', next[$(this).data('toggleKey')] !== false);
+    });
+  });
+}
+
 $(function () {
   renderTitle();
   initSidebar();
   initTabs();
+  initSiteToggles();
   $('.js-site-icon').each(function () {
     loadSiteIcon($(this));
   });

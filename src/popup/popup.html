@@ -21,33 +21,46 @@
       </button>
       <ul class="dropdown-menu dropdown-menu-end">
         <li>
-          <label class="dropdown-item d-flex align-items-center gap-2 wl-dropdown-check" id="label-clipboard" for="chk-clipboard">
-            <input class="form-check-input mt-0" id="chk-clipboard" type="checkbox">顯示剪貼簿
-          </label>
-        </li>
-        <li>
           <a class="dropdown-item" href="/src/options/index.html" target="_blank" rel="noopener noreferrer">
             <i class="fas fa-sliders me-2"></i>選項與說明
           </a>
         </li>
+        <li><hr class="dropdown-divider"></li>
+        <li>
+          <label class="dropdown-item d-flex align-items-center gap-2 wl-dropdown-check" for="chk-clipboard">
+            <input class="form-check-input mt-0 js-section-toggle" id="chk-clipboard" type="checkbox" data-section="clipboard">顯示剪貼簿
+          </label>
+        </li>
+        <li>
+          <label class="dropdown-item d-flex align-items-center gap-2 wl-dropdown-check" for="chk-screenshot">
+            <input class="form-check-input mt-0 js-section-toggle" id="chk-screenshot" type="checkbox" data-section="screenshot">顯示截圖工具
+          </label>
+        </li>
+        <li>
+          <label class="dropdown-item d-flex align-items-center gap-2 wl-dropdown-check" for="chk-toggle">
+            <input class="form-check-input mt-0 js-section-toggle" id="chk-toggle" type="checkbox" data-section="toggle">顯示網站功能開關
+          </label>
+        </li>
       </ul>
     </div>
   </header>
-  <!-- 每欄佔一半寬度：左欄剪貼簿，右欄由上而下排截圖工具、網站功能開關 -->
+  <!-- 左欄剪貼簿，右欄由上而下排截圖工具、網站功能開關；各區塊可在齒輪選單勾選是否顯示
+       右欄只剩一個區塊時，該區塊撐滿整欄高度；兩欄都有區塊時 popup 加寬成兩欄 -->
   <div class="iframe-row">
-    <div class="iframe-col" id="clipboard-wrap" hidden>
-      <div class="iframe-wrap">
+    <div class="iframe-col">
+      <div class="iframe-wrap" id="clipboard-wrap" hidden>
         <iframe id="iframe-clipboard" src="/src/popup/clipboard/index.html"></iframe>
       </div>
     </div>
     <div class="iframe-col">
-      <div class="iframe-wrap" id="zoho-wrap">
-        <iframe id="iframe-zoho" src="/src/popup/zoho/index.html"></iframe>
+      <div class="iframe-wrap" id="screenshot-wrap" hidden>
+        <iframe id="iframe-screenshot" src="/src/popup/screenshot/index.html"></iframe>
       </div>
-      <div class="iframe-wrap">
+      <div class="iframe-wrap" id="toggle-wrap" hidden>
         <iframe id="iframe-toggle" src="/src/popup/toggleInject/index.html"></iframe>
       </div>
     </div>
+    <p class="wl-empty-hint">所有區塊都已隱藏，可從右上角 <i class="fas fa-cog"></i> 勾選要顯示的區塊</p>
   </div>
 </body>
 </html>

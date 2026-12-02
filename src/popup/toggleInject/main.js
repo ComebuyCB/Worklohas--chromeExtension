@@ -41,7 +41,7 @@ class SiteToggleManager {
 
         // 從第一個 path url 取得主網域，供 favicon fallback 使用
         const firstUrl = siteConfig.paths?.[0]?.url || '';
-        const primaryHost = firstUrl.split('/')[0].replace(/^\*\./, '');
+        const primaryHost = firstUrl.split('/')[0].replace(/^\*[^.]*\./, '');
 
         const info = siteConfig.info || {};
 
@@ -49,7 +49,6 @@ class SiteToggleManager {
           siteKey,
           toggleKey,
           title: info.title,
-          description: info.description,
           quickLink: info.quickLink || null,
           favicon: info.favicon,
           group: info.group,
@@ -163,7 +162,6 @@ class SiteToggleManager {
         <i class="fas fa-globe site-item--img" style="display: none;"></i>
         <div class="site-item--info">
           ${nameHtml}
-          ${site.description ? `<div class="site-info-desc" title="${site.description}">${site.description}</div>` : ''}
         </div>
         <div class="site-item--toggle">
           <div class="form-check form-switch m-0">

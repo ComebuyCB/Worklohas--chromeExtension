@@ -1,9 +1,9 @@
 /*=== 選項頁：同步空間用量、匯出／匯入、清除資料 ===*/
-// 三種資料：剪貼簿、測試帳密（chrome.storage.sync，wlClipStore／wlPMStore），截圖清單（chrome.storage.local，見 screenshots.js）
+// 三種資料：剪貼簿、測試站帳密（chrome.storage.sync，wlClipStore／wlPMStore），截圖清單（chrome.storage.local，見 screenshots.js）
 
 const BACKUP_APP = 'worklohas-extension';
-const BACKUP_VERSION = 2; // 2 起可包含截圖清單；version 1 的備份只有剪貼簿與測試帳密，仍可匯入
-const BACKUP_NAMES = { clipboard: '剪貼簿', passwords: '測試帳密', screenshots: '截圖清單' };
+const BACKUP_VERSION = 2; // 2 起可包含截圖清單；version 1 的備份只有剪貼簿與測試站帳密，仍可匯入
+const BACKUP_NAMES = { clipboard: '剪貼簿', passwords: '測試站帳密', screenshots: '截圖清單' };
 const BACKUP_UNITS = { clipboard: '筆', passwords: '筆', screenshots: '張' };
 
 // 合併時以內容判斷是否相同，相同就略過（不看 id）
@@ -75,7 +75,7 @@ class BackupPanel {
     this.$usageBar.css('width', `${percent}%`)
       .toggleClass('bg-warning', percent >= 70 && percent < 90)
       .toggleClass('bg-danger', percent >= 90);
-    this.$usageText.text(`已使用 ${(bytes / 1024).toFixed(1)} KB／${quota / 1024} KB（${percent}%）・剪貼簿 ${clipCount} 筆・測試帳密 ${pmCount} 筆`);
+    this.$usageText.text(`已使用 ${(bytes / 1024).toFixed(1)} KB／${quota / 1024} KB（${percent}%）・剪貼簿 ${clipCount} 筆・測試站帳密 ${pmCount} 筆`);
   }
 
   // 勾選中且可勾選的種類
@@ -224,7 +224,7 @@ class BackupPanel {
     showToast(`匯入完成：新增${summary}${duplicated ? `；內容相同略過 ${duplicated} 筆` : ''}`);
   }
 
-  // 剪貼簿、測試帳密：一律給新 id；合併時剪貼簿排在各群組最後
+  // 剪貼簿、測試站帳密：一律給新 id；合併時剪貼簿排在各群組最後
   // 先算出寫入後的完整同步資料，超過容量就不動任何資料；寫入失敗時還原
   async _writeSynced(targets, added, existing, isReplace) {
     const stores = { clipboard: wlClipStore, passwords: wlPMStore };
