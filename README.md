@@ -17,7 +17,7 @@ Worklohas 的便利工具。
 3. Zoho Projects 介面（projects.worklohas.com）
   - 縮小詳細資訊面板，添加拖曳面板、置頂/置底 等功能。
 
-4. 測試站帳密管理 (???-dev.worklohas.com | worklohas.dev)
+4. 測試站帳密管理 (*-dev.worklohas.com | worklohas.dev)
   - 偵測登入表單，自動儲存帳密並支援一鍵填入。
 
 5. 剪貼簿管理（Clipboard Manager）
@@ -47,6 +47,7 @@ Worklohas 的便利工具。
     未開啟同步時只存在本機。
   - 同步空間上限約 100KB（單筆 8KB），用量可在選項頁「備份與容量」查看。
   - 所有資料完全屬於使用者本人，擴充功能不經手任何第三方伺服器。
+  - Popup 與選項頁的字型從 Google Fonts 載入，只會傳送一般連線資訊，不含任何使用者資料。
 ```
 
 ## 要求權限的理由
@@ -76,7 +77,7 @@ Worklohas 的便利工具。
 
 ### 網站存取權限
 - 快速打卡（nueip.com）。
-- 公司測試站紀錄帳密（???-dev.worklohas.com、worklohas.dev）。
+- 公司測試站紀錄帳密（*-dev.worklohas.com、worklohas.dev）。
 - 網站不好用，簡易改樣式（projects.worklohas.com）。
 - LINE Today 留言載入與批次匯出（today.line.me）。
 - 591 房屋網列表表格化（591.com.tw）。
