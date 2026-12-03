@@ -1,0 +1,10 @@
+/*=== 擴充功能頁面（popup、選項頁）共用字型 ===*/
+/* Google Fonts 依字元切成多個小檔，只下載頁面用到的字；載入失敗時退回系統的正黑體 */
+/* 只下載 300～600：程式裡的 700（粗體）找不到 700 也沒有更粗的字重，瀏覽器會往細找、改用 600
+   不可加入 800 以上，否則 700 會優先往粗找、變成 800 */
+@import url("https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;600&display=swap");
+
+:root {
+  --ff-NotoSansTC: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif;
+  --bs-body-font-family: var(--ff-NotoSansTC);
+}

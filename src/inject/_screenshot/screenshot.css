@@ -188,16 +188,17 @@
 /* 標題列較淡較矮，分隔線貼齊左右兩側 */
 .screenshot_toolbar--head { display: flex; align-items: center; gap: 4px; padding: 3px 4px 3px 8px; background: #475569; border-bottom: 1px solid #64748b; touch-action: none; }
 .screenshot_toolbar--body { display: flex; align-items: center; gap: 6px; padding: 6px; }
-/* 第三層：編輯全畫面、整頁，只在截圖模式顯示；亮色底和右側欄相同，和上方深色的工具列區隔 */
-.screenshot_toolbar--capture { display: none; grid-template-columns: 1fr 1fr; gap: 6px; padding: 6px; background: rgba(255, 255, 255, .95); }
+/* 第三層：編輯全畫面、整頁，只在截圖模式顯示；和工具列同底色，緊接在上一列下方 */
+.screenshot_toolbar--capture { display: none; grid-template-columns: 1fr 1fr; gap: 6px; padding: 0 6px 6px; }
 .screenshot_editor.is_capture .screenshot_toolbar--capture { display: grid; }
-/* 比上方的截圖編輯（36px）矮：單行 28px，圖示和文字排在同一行 */
-.screenshot_toolbar--capture > .screenshot_btn { flex-direction: row; gap: 3px; min-height: 28px; padding: 0 4px; background: #334155; font-size: 12px; font-weight: 700; white-space: nowrap; transition: background-color .15s ease; }
-.screenshot_toolbar--capture > .screenshot_btn:hover { background: #475569; }
+/* 比上方的截圖編輯（36px）矮：單行 28px，圖示和文字排在同一行
+   深灰底加虛線框，像截圖的框選範圍；圖示和文字同為亮色 */
+.screenshot_toolbar--capture > .screenshot_btn { flex-direction: row; gap: 3px; min-height: 28px; padding: 0 4px; background: #334155; border: 1px dashed #64748b; color: #e2e8f0; font-size: 12px; font-weight: 700; white-space: nowrap; transition: background-color .15s ease, border-color .15s ease; }
+.screenshot_toolbar--capture > .screenshot_btn:hover { background: #475569; border-color: #94a3b8; }
 /* 編輯全畫面：已截、還沒編輯時亮著（再按一次移除）；編輯過停用，沿用 .screenshot_btn:disabled 變淡 */
-.screenshot_toolbar--capture > .screenshot_btn.is_active { background: var(--primary); }
+.screenshot_toolbar--capture > .screenshot_btn.is_active { background: var(--primary); border-color: rgba(255, 255, 255, .7); color: #fff; }
 .screenshot_toolbar--capture > .screenshot_btn.is_active:hover { background: #0b5ed7; }
-.screenshot_toolbar--capture > .screenshot_btn:disabled:hover { background: #334155; }
+.screenshot_toolbar--capture > .screenshot_btn:disabled:hover { background: #334155; border-color: #64748b; }
 /* 圖示高 20，寬度用 svg 自己的 width（全畫面 20、整頁 14）；和文字多空一點 */
 .screenshot_toolbar--capture > .screenshot_btn > svg { flex-shrink: 0; height: 20px; margin-right: 3px; }
 /* 已截全畫面：按鈕文字後面顯示綠色打勾 */

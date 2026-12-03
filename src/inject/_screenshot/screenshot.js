@@ -50,6 +50,8 @@
 	]
 	const COLOR_DIM = 'rgba(15, 23, 42, .45)' // 截圖模式、放大時凍結底圖上的半透明黑底
 	const COLOR_DIM_LIGHT = 'rgba(255, 255, 255, .3)' // 底圖偏暗（網站是黑暗模式）時改用白霧，黑底疊在深色上看不出範圍
+	const COLOR_DIM_FOCUS = 'rgba(15, 23, 42, .75)' // focus 藍框編輯時，框外加深，方便專心編輯
+	const COLOR_DIM_LIGHT_FOCUS = 'rgba(255, 255, 255, .6)' // 同上，偏暗底圖的白霧版
 	const DARK_SAMPLE_SIZE = 32 // 判斷底圖深淺時縮小到幾 px 見方取樣；縮小時瀏覽器會平均像素，文字等細節會被抹平
 	const DARK_LUMINANCE = 90 // 亮度（0–255）低於此值算暗像素；調高時偏灰的網站也會被當成深色
 	const DARK_RATIO = 0.6 // 暗像素超過此比例就視為深色底圖；調低時較容易切到白霧
@@ -766,6 +768,7 @@
 			const { x, y, w, h } = target.box
 			this.moving = { ...target, x: e.clientX, y: e.clientY, origin: { x, y, w, h }, hasMoved: false }
 			this.$editor.addClass('is_drawing')
+			this._paintDim() // 移動、調整藍框時遮罩回到原本的透明度，看得到周圍
 		}
 
 		// 在空白處按住左鍵框截圖範圍
@@ -834,6 +837,7 @@
 				const { box, shot, isResize, hasMoved } = this.moving
 				this.moving = null
 				this.$editor.removeClass('is_drawing')
+				this._paintDim() // 放開藍框，focus 中的話遮罩再加深
 				if (hasMoved) {
 					// 底圖是凍結的，只換裁切範圍，不重新截圖
 					log(`${isResize ? '調整大小' : '移動'}截圖範圍`, { x: box.x, y: box.y, w: box.w, h: box.h })
@@ -2503,6 +2507,7 @@
 		}
 
 		// 凍結底圖上的遮罩（偏暗的底圖改用白霧）：整片塗上，再挖空畫面上每個藍框和框選中的範圍；沒有凍結底圖（一般模式）時不顯示
+		// focus 藍框編輯時遮罩加深，只挖空 focus 的藍框；移動、調整藍框時回到原本的透明度並挖空所有藍框
 		// 移動藍框、框選時每次 pointermove 都會重畫，只有填色和清除，成本很低
 		_paintDim() {
 			const isOn = !this.$backdrop.prop('hidden')
@@ -2518,11 +2523,14 @@
 			const ctx = canvas.getContext('2d')
 			ctx.setTransform(ratio, 0, 0, ratio, 0, 0)
 			ctx.clearRect(0, 0, width, height)
-			ctx.fillStyle = this.isDarkBackdrop ? COLOR_DIM_LIGHT : COLOR_DIM
+			const isFocusing = Boolean(this.focusedShot) && !this.moving && !this.dragStart
+			if (isFocusing) ctx.fillStyle = this.isDarkBackdrop ? COLOR_DIM_LIGHT_FOCUS : COLOR_DIM_FOCUS
+			else ctx.fillStyle = this.isDarkBackdrop ? COLOR_DIM_LIGHT : COLOR_DIM
 			ctx.fillRect(0, 0, width, height)
 			// 只挖空實際畫在畫面上的藍框
 			this.$marks.children('.js-shot').each((_, el) => {
 				const shot = $(el).data('shot')
+				if (isFocusing && shot !== this.focusedShot) return
 				const { x, y } = this._shotOffset(shot)
 				const { left, top, right, bottom } = this._cropRect(shot)
 				ctx.clearRect(left + x, top + y, right - left, bottom - top)

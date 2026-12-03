@@ -1,5 +1,5 @@
 /* ── Base ─────────────────────────────────────────────── */
-body { background: #f8f9fa; font-family: 'Segoe UI', Arial, sans-serif; font-size: 13px; color: #2c2c2c; }
+body { background: #f8f9fa; font-size: 13px; color: #2c2c2c; }
 #myapp { display: flex; flex-direction: column; min-height: 400px; }
 
 

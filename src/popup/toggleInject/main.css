@@ -1,4 +1,4 @@
-body { padding: 12px; min-width: 280px; font-family: Arial, sans-serif; background: #f8f9fa; }
+body { padding: 12px; min-width: 280px; background: #f8f9fa; }
 .toast-container-fixed { position: fixed; top: 10px; right: 10px; z-index: 1000; }
 
 /* 群組：標題列可點擊收合，標題右側延伸一條分隔線 */

@@ -65,7 +65,8 @@
     <li>剪貼簿資料與帳號密碼資料儲存於 <strong>chrome.storage.sync</strong>：使用者的 Chrome 有登入並開啟同步時，由 Chrome 同步到使用者自己其他登入同一帳號的電腦；未開啟同步時只存在本機。Worklohas 團隊或本擴充功能開發者皆無法存取這些資料</li>
     <li>NUEIP 出勤資料僅在使用者瀏覽器與 cloud.nueip.com 之間傳輸，不會經過 Google 或任何第三方伺服器</li>
     <li>截圖與標註資料、本機偏好設定僅存於使用者瀏覽器的 chrome.storage.local，不會上傳或分享</li>
-    <li>本擴充功能不會將任何資料傳送至 Worklohas 以外的第三方伺服器，也不會出售任何使用者資料</li>
+    <li>擴充功能的 popup 與選項頁使用 Google Fonts 的 Noto Sans TC 字型，載入字型時瀏覽器會連線至 fonts.googleapis.com 與 fonts.gstatic.com，Google 可能因此取得使用者的 IP 位址等一般連線資訊；不會傳送任何剪貼簿、帳密、截圖或網頁內容</li>
+    <li>除上述字型載入外，本擴充功能不會將任何資料傳送至 Worklohas 以外的第三方伺服器，也不會出售任何使用者資料</li>
   </ul>
 
   <h2>使用者資料管理</h2>
