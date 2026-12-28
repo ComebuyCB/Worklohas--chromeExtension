@@ -16,11 +16,6 @@ class CustomWorklohasPortal {
 	_bindEvents() {
 		setInterval(() => this._poll(), 500)
 
-		document.addEventListener('click', event => {
-			const nav = document.getElementById('wl-quicklinks')
-			if (nav && !nav.contains(event.target)) nav.classList.remove('is_active')
-		})
-
 		wlMessage({
 			INIT: event => {
 				this.settings = event.data.data.wl_portal_settings || {}
@@ -41,9 +36,9 @@ class CustomWorklohasPortal {
 	_poll() {
 		const frame = document.querySelector('#detail-rhs')
 		if (frame) {
-			this._buildScrollTopButton(frame)
 			this._buildScrollBottomButton(frame)
 			this._syncDetailMainHeaderHeight(frame)
+			this._syncCommentOrder()
 		}
 
 		const detailView = document.querySelector('#zpsDetailView')
@@ -63,6 +58,20 @@ class CustomWorklohasPortal {
 		if (!mainHeader) return
 
 		document.documentElement.style.setProperty('--calc-detailMainHeaderHeight', `${mainHeader.getBoundingClientRect().height}px`)
+	}
+
+	// #cmnt_sort 的 data-order="false" 時留言為倒序，樓層改由留言總數往下數
+	_syncCommentOrder() {
+		const commentsRow = document.querySelector('#taskcommentsrow')
+		if (!commentsRow) return
+
+		const isDesc = document.querySelector('#cmnt_sort')?.dataset.order === 'false'
+		commentsRow.classList.toggle('is_desc', isDesc)
+		if (!isDesc) return
+
+		// CSS counter 不計入 display: none 的元素，總數也要排除
+		const comments = [...commentsRow.querySelectorAll('.comments-particulars')].filter(el => el.getClientRects().length)
+		commentsRow.style.setProperty('--wl-commentCounterStart', comments.length + 1)
 	}
 
 	_scrollToTarget(frame, el) {
@@ -140,52 +149,18 @@ class CustomWorklohasPortal {
 		return wrap
 	}
 
-	_buildScrollTopButton(frame) {
-		const scrollsId = 'wl-scrolls'
-		if (document.getElementById(scrollsId)) return
-
-		this._getDetailsGreyBarRight().insertAdjacentHTML('afterbegin', `
-			<div id="${scrollsId}" class="wl-scrollBtnBox">
-				<div class="wl-scrollBtn" id="wl-btn-top">
-					<span class="_icon">↑</span>
-					<span>至頂</span>
-				</div>
-			</div>
-		`)
-
-		const btnTop = document.getElementById('wl-btn-top')
-		btnTop.addEventListener('click', () => frame.scrollTo({ top: 0 }))
-
-		const updateVisibility = () => btnTop.classList.toggle('is-hidden', frame.scrollTop <= 0)
-		frame.addEventListener('scroll', updateVisibility)
-		updateVisibility()
-	}
-
 	_buildScrollBottomButton(frame) {
-		const wrapId = 'wl-btn-bottom-fixed'
-		const btnId = 'wl-btn-bottom-sticky'
-		if (document.getElementById(wrapId)) return
+		const btnId = 'wl-btn-bottom'
+		if (document.getElementById(btnId)) return
 
-		frame.insertAdjacentHTML('beforeend', `
-			<div class="wl-footer-scrollBtn" id="${wrapId}">
-				<div class="wl-footer-scrollBtn-abs">
-					<div class="wl-scrollBtn" id="${btnId}">
-						<span>至底</span>
-						<span class="_icon">↓</span>
-					</div>
-				</div>
+		this._getDetailsGreyBarRight().insertAdjacentHTML('beforeend', `
+			<div class="wl-scrollBtn" id="${btnId}">
+				<span>至底</span>
+				<span class="_icon">↓</span>
 			</div>
 		`)
 
-		const btn = document.getElementById(btnId)
-		btn.addEventListener('click', () => frame.scrollTo({ top: 999999 }))
-
-		const updateVisibility = () => {
-			const atBottom = frame.scrollTop + frame.clientHeight >= frame.scrollHeight - 1
-			btn.classList.toggle('is-hidden', atBottom)
-		}
-		frame.addEventListener('scroll', updateVisibility)
-		updateVisibility()
+		document.getElementById(btnId).addEventListener('click', () => frame.scrollTo({ top: frame.scrollHeight }))
 	}
 
 	_buildDetailQuickLinks() {
@@ -214,28 +189,15 @@ class CustomWorklohasPortal {
 		nav.id = navId
 		nav.dataset.signature = signature
 
-		const toggle = document.createElement('button')
-		toggle.type = 'button'
-		toggle.className = '_toggle'
-		toggle.textContent = '☰'
-		nav.appendChild(toggle)
-
-		const menu = document.createElement('div')
-		menu.className = '_menu'
-
 		links.forEach(item => {
 			const btn = document.createElement('button')
 			btn.type = 'button'
 			btn.dataset.targetId = item.id
 			btn.textContent = item.text
-			menu.appendChild(btn)
+			nav.appendChild(btn)
 		})
 
-		nav.appendChild(menu)
-
-		toggle.addEventListener('click', () => nav.classList.toggle('is_active'))
-
-		menu.addEventListener('click', event => {
+		nav.addEventListener('click', event => {
 			const btn = event.target.closest('button')
 			if (!btn) return
 			const el = document.getElementById(btn.dataset.targetId)
@@ -245,14 +207,15 @@ class CustomWorklohasPortal {
 		const updateActiveLink = () => {
 			const mainHeader = frame.querySelector('.detail-main-header')
 			const frameTop = mainHeader ? mainHeader.getBoundingClientRect().bottom : frame.getBoundingClientRect().top
-			let activeId = null
+			// 尚未捲到第一個區塊時，預設標示第一個
+			let activeId = links[0].id
 
 			links.forEach(item => {
 				const el = document.getElementById(item.id)
 				if (el && el.getBoundingClientRect().top - frameTop <= 8) activeId = item.id
 			})
 
-			menu.querySelectorAll('button').forEach(btn => {
+			nav.querySelectorAll('button').forEach(btn => {
 				btn.classList.toggle('is_current', btn.dataset.targetId === activeId)
 			})
 		}
@@ -263,7 +226,7 @@ class CustomWorklohasPortal {
 
 		updateActiveLink()
 
-		this._getDetailsGreyBarRight().appendChild(nav)
+		this._getDetailsGreyBarRight().prepend(nav)
 	}
 }
 

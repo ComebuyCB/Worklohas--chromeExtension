@@ -1,6 +1,6 @@
 // ── 訊息收發 ──────────────────────────────────────────────
 // 各主題用 onMessages 登記自己的訊息類型，這裡統一接收、回應
-// 訊息類型以功能為前綴：favicon_、screenshot_
+// 訊息類型以功能為前綴：favicon_、screenshot_、facebook_
 // 收件者名稱沿用 'background.js'（popup、content script 都用這個名稱送訊息），不是實際檔名
 // 處理函式回傳的物件就是回應的 data；沒有回傳時回應 { status: 'success' }，丟錯時回應 { status: 'error', error }
 const MESSAGE_HANDLERS = {};

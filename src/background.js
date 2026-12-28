@@ -3,5 +3,6 @@
 importScripts(
   'background/_shared/messaging.js',
   'background/favicon.js',
-  'background/screenshot.js'
+  'background/screenshot.js',
+  'background/facebook.js'
 );

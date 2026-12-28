@@ -17,7 +17,7 @@
 </head>
 <body>
   <h1>隱私權政策</h1>
-  <p>最後更新：2026 年 12 月 3 日</p>
+  <p>最後更新：2026 年 12 月 28 日</p>
   <p>本擴充功能（Worklohas 的擴充功能）提供多項獨立功能，皆不需要登入任何帳號，也不會收集使用者的身分資料。本擴充功能沒有自己的伺服器，所有資料只存在使用者的瀏覽器，或透過 Chrome 內建的同步功能存在使用者自己的 Chrome 帳號中。</p>
 
   <h2>收集的資料</h2>
@@ -47,7 +47,10 @@
   <h3>6. 591 房屋網物件列表（591.com.tw）</h3>
   <p>於 <strong>rent.591.com.tw</strong>、<strong>sale.591.com.tw</strong> 列表頁，讀取頁面上已載入的物件資料並改以表格顯示，不另外向其他網站傳送資料，也不會儲存。</p>
 
-  <h3>7. 本機偏好設定</h3>
+  <h3>7. Facebook 圖片與影片（facebook.com）</h3>
+  <p>於 <strong>facebook.com</strong> 頁面顯示下載按鈕，並依目前頁面的網址與內容判斷是否有圖片或影片。使用者<strong>按下按鈕</strong>後，才會以使用者目前的 Facebook 登入狀態向 Facebook 讀取該影片的頁面，找出檔案網址並下載到使用者電腦。這些資料只在使用者瀏覽器與 Facebook 網站之間傳輸，本擴充功能不會儲存，也不會讀取或保存 Facebook 帳號密碼。</p>
+
+  <h3>8. 本機偏好設定</h3>
   <p>各網站功能開關與群組收合狀態、自動補卡時間偏好、帳密管理面板位置與收合狀態、截圖工具的畫筆顏色與工具列／截圖清單的位置及寬度等介面設定，僅儲存於使用者瀏覽器的本機儲存空間（chrome.storage.local），不會離開使用者裝置。</p>
 
   <h2>資料用途</h2>
@@ -56,6 +59,7 @@
     <li>儲存與自動填入使用者於 *-dev.worklohas.com / *.worklohas.dev 網域的帳號密碼</li>
     <li>讀取 NUEIP 出勤資料以提供自動補卡功能</li>
     <li>讀取 LINE Today 公開留言以提供快速載入與匯出功能，讀取 591 物件列表以表格顯示</li>
+    <li>依使用者操作，下載 Facebook 頁面上的圖片或影片</li>
     <li>擷取使用者指定的網頁畫面並提供標註、複製、下載功能</li>
     <li>記住使用者的介面偏好設定，改善使用體驗</li>
   </ul>
@@ -84,10 +88,13 @@
     <li><strong>clipboardWrite</strong>：將剪貼簿項目內容、截圖圖片與網址複製到使用者剪貼簿</li>
     <li><strong>activeTab</strong>、<strong>scripting</strong>：使用者主動開啟截圖工具時，將工具介面注入目前分頁並擷取可見畫面；整頁截圖無法使用偵錯介面時，改為自動逐段捲動網頁、分段擷取可見畫面再拼接，截完捲回原位</li>
     <li><strong>debugger</strong>：僅用於「整頁截圖」，使用與 Chrome 開發者工具「Capture full size screenshot」相同的方式截取整個網頁；截圖完成後立即中斷連線，不讀取、不修改網頁內容或網路請求</li>
+    <li><strong>downloads</strong>：使用者按下 Facebook 頁面上的下載按鈕時，將該圖片或影片存到使用者電腦</li>
+    <li><strong>declarativeNetRequestWithHostAccess</strong>：尋找 Facebook 影片檔案時，將本擴充功能自己送出的請求改以手機版瀏覽器識別（User-Agent），找完立即還原；不影響使用者正在瀏覽的分頁，也不封鎖或修改其他網路請求</li>
     <li><strong>host permissions</strong>
       <ul>
         <li>nueip.com、worklohas.com、worklohas.dev：在對應網站注入打卡、帳密管理、介面樣式功能</li>
         <li>today.line.me、591.com.tw：在對應網站注入留言快速載入、批次匯出、列表表格化功能</li>
+        <li>facebook.com、fbcdn.net：在 Facebook 頁面注入下載按鈕，並下載使用者指定的圖片或影片</li>
         <li>所有網站（&lt;all_urls&gt;）：僅供截圖工具使用——讓使用者在任意網頁開啟工具、在同一分頁換頁後保留工具並繼續截圖。未開啟截圖工具時，本擴充功能不會在這些網站注入任何程式或讀取其內容</li>
       </ul>
     </li>
