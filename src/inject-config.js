@@ -128,64 +128,7 @@ const inject_sites = {
         }
       }
     ]
-  },
-  "house-591": {
-    "info": {
-      "title": "591 房屋網",
-      "description": "591 租屋網 / 買屋網表格化",
-      "group": "其他",
-      "quickLink": "https://rent.591.com.tw/list"
-    },
-    "paths": [
-      {
-        "url": "rent.591.com.tw/list",
-        "features": ["spa", "jquery"],
-        "inject": {
-          "css": ["src/inject/591.com.tw/list.css"],
-          "js": ["src/inject/591.com.tw/list.js", "src/inject/591.com.tw/rent.js"]
-        }
-      },
-      {
-        "url": "sale.591.com.tw/",
-        "features": ["spa", "jquery"],
-        "inject": {
-          "css": ["src/inject/591.com.tw/list.css"],
-          "js": ["src/inject/591.com.tw/list.js", "src/inject/591.com.tw/sale.js"]
-        }
-      }
-    ]
-  },
-  "facebook": {
-    "info": {
-      "title": "Facebook 圖片 / 影片下載",
-      "description": "左下角加上下載按鈕：影片頁優先下載影音合一 MP4（找不到時改下載影像、聲音兩個檔案，需自行合併），相片頁下載圖片；偵測不到時按鈕停用",
-      "group": "其他",
-      "favicon": "https://www.facebook.com/favicon.ico",
-      "quickLink": "https://www.facebook.com/watch"
-    },
-    "paths": [
-      {
-        // 全站注入：按鈕自行輪詢網址 / DOM 判斷有無圖片或影片，SPA 換頁不需重新注入
-        "url": "*.facebook.com",
-        // inject 腳本無法呼叫 chrome.runtime，由此轉送 background 後把結果回傳
-        onMessage: {
-          'FB_FIND': (data) => _relayFacebook('facebook_findVideo', data),
-          'FB_DOWNLOAD': (data) => _relayFacebook('facebook_download', data)
-        },
-        "inject": {
-          "css": ["src/inject/facebook.com/video-download.css"],
-          "js": ["src/inject/facebook.com/video-download.js"]
-        }
-      }
-    ]
   }
-}
-
-// reqId 由 inject 腳本產生，原樣帶回讓它對應是哪一次請求
-function _relayFacebook(type, { reqId, ...data }) {
-  chrome.runtime.sendMessage({ from: 'content.js', to: 'background.js', type, data }, (response) => {
-    window.postMessage({ from: 'content.js', to: '*.facebook.com', type: 'RESULT', data: { reqId, result: response?.data } }, location.origin);
-  });
 }
 
 var SITE_CONFIGS = inject_sites;
